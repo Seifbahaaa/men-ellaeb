@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>مين اللاعب؟</title>
-<meta name="claude:search" content="A two-player football guessing game in Egyptian Arabic, in the style of Guess Who. Each side has a secret footballer and asks yes or no question cards to flip players off a pitch-green board, with one allowed lie, a VAR check, yellow card and substitution powers, penalty shootouts, card packs and a daily puzzle. Play against the computer or online with a room code.">
+<meta name="claude:search" content="A two-player football guessing game in Egyptian Arabic, in the style of Guess Who. Each side has a secret footballer and asks yes or no question cards to flip players off a pitch-green board, with one allowed lie, a VAR check, yellow card and substitution powers, penalty shootouts and a daily puzzle. Play against the computer or online with a room code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Lalezar&display=swap" rel="stylesheet">
 <style>
@@ -22,14 +22,13 @@ input,select{background:#fff;color:var(--ink);border:2px solid var(--deep);borde
 .c svg.sh{display:block;width:100%;height:auto;aspect-ratio:60/42;background:#dfe9d8}.c .fl{position:absolute;top:5px;inset-inline-start:5px;width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px #0004;display:block}
 .c b{display:block;font-weight:900;font-size:13px;line-height:1.15;padding:3px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c small{display:block;font-size:13px;line-height:1.2;color:var(--mut);padding-bottom:4px}
 .c.off{transform:rotateX(60deg) scale(.86);opacity:.28;background:#33463a;color:#fff}.c.off small{color:#fff}.c.mine{outline:3px solid var(--y)}
-.c.lk svg.sh{filter:brightness(0) opacity(.35)}
 /* home */
 #home{min-height:100%;display:grid;grid-template-rows:auto 1fr;max-width:none;padding:0}
 .hero{position:relative;overflow:hidden;padding:26px 16px 34px;text-align:center;background:linear-gradient(#0a2a3f,#14606a 62%,#0b3a22 62%,#0b3a22 70%,transparent 70%)}
 .hero>svg{position:absolute;inset:0;width:100%;height:70%;pointer-events:none}.hero h1{position:relative;font-size:clamp(46px,11vw,84px);color:var(--chalk);text-shadow:0 5px 0 #0006}.hero p{position:relative;font-weight:700}
 .fan{position:relative;display:flex;justify-content:center;margin:18px auto 0;max-width:460px}.fan .c{width:30%;box-shadow:0 8px 14px #0006}.fan .c:nth-child(1){transform:rotate(9deg) translate(12px,10px)}.fan .c:nth-child(2){z-index:1;transform:scale(1.12)}.fan .c:nth-child(3){transform:rotate(-9deg) translate(-12px,10px)}
 .q{display:grid;place-items:center;background:var(--r)!important;color:#fff!important;font:400 84px/1 Lalezar}
-.menu{width:100%;max-width:560px;margin:26px auto;padding:0 16px;display:grid;gap:12px;align-content:start}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menu .big{min-height:60px;font:400 25px/1 Lalezar}
+.menu{width:100%;max-width:560px;margin:26px auto;padding:0 16px;display:grid;gap:12px;align-content:start}.menu .big{min-height:60px;font:400 25px/1 Lalezar}
 .join{display:grid;grid-template-columns:1fr auto;gap:8px}.join input{text-align:center;letter-spacing:.2em;text-transform:uppercase;direction:ltr;font-weight:900}
 .note{font-size:14px;text-align:center}.err{background:var(--r);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
 </style>
@@ -41,7 +40,7 @@ input,select{background:#fff;color:var(--ink);border:2px solid var(--deep);borde
   <div class="join"><input id="code" maxlength="5" placeholder="كود الأوضة" aria-label="كود الأوضة" autocomplete="off"><button class="k" id="bJoin">ادخل</button></div>
   <button id="bBack" hidden>ارجع لأوضتك</button><p id="err" class="err" role="alert" hidden></p>
   <button class="big" id="bSolo">العب ضد الكمبيوتر</button>
-  <div class="row"><button class="k" id="bDaily">لغز النهارده</button><button class="k" id="bAlbum">الألبوم</button></div><button class="gh" id="bHow">إزاي تلعب؟</button></div>
+  <button class="k" id="bDaily">لغز النهارده</button><button class="gh" id="bHow">إزاي تلعب؟</button></div>
 </main>
 <style>
 /* lobby */
@@ -73,105 +72,103 @@ input,select{background:#fff;color:var(--ink);border:2px solid var(--deep);borde
 .hints{display:grid;gap:5px;grid-template-columns:1fr 1fr;min-height:126px;align-content:start}.hints div{background:var(--chalk);color:var(--ink);border-radius:8px;padding:6px 10px;font-weight:700}
 .opt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.opt button{min-height:56px;padding:4px}.opt .ok{background:var(--y)}.opt .no{background:var(--r);color:#fff}
 .res{display:grid;gap:14px;max-width:560px;margin:auto;text-align:center;padding:16px 6px}.res h2{font-size:clamp(38px,9vw,58px)}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:340px;margin:auto;width:100%}
-.pack{display:flex;justify-content:center;gap:10px;perspective:800px}.pack .c{width:104px;animation:open .7s backwards}.pack .c:nth-child(2){animation-delay:.35s}.pack .c:nth-child(3){animation-delay:.7s}@keyframes open{from{transform:rotateY(180deg) scale(.3);opacity:0}}
 </style>
 <main id="play" hidden><div class="bar"><div><button id="bLeave2" class="k" aria-label="اخرج">خروج</button><div class="sb" id="sb"></div><button id="bSnd" class="k">الصوت</button></div></div><div class="tm" id="tm"><i></i></div><div class="game" id="game"></div></main>
 <style>
 /* sheet, album, daily */
 #sheet{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:end center}@media(min-width:640px){#sheet{place-items:center}}#sheet>div{width:100%;max-width:560px;max-height:88%;overflow:auto;background:var(--chalk);color:var(--ink);border-radius:20px 20px 0 0;padding:18px;display:grid;gap:12px}@media(min-width:640px){#sheet>div{border-radius:20px}}
 #sheet h2{font-size:30px}.prof{display:grid;grid-template-columns:110px 1fr;gap:14px}.prof p{font-size:15px}.lg{display:grid;gap:6px;margin:0;padding:0;list-style:none}.lg li{display:flex;align-items:center;gap:8px;background:#e8ecdf;border-radius:10px;padding:6px 10px;font-weight:700}.lg li span{flex:1}.lg li button{min-height:36px;padding:2px 12px}.lg li.v{opacity:.5;text-decoration:line-through}.lg li.l{background:#ffd9d6}
-#album .board,#daily .panel{margin-top:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top h2{font-size:34px}
+#daily .panel{margin-top:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top h2{font-size:34px}
 .dg{display:grid;gap:6px;margin-top:12px}.dr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.dr b{grid-column:1/-1;font-size:17px}.dr div{border-radius:8px;padding:6px 2px;text-align:center;font-weight:700;font-size:13px;line-height:1.25;background:#46564b;color:#fff}.dr .g{background:#f8f7ee;color:var(--ink);box-shadow:inset 0 0 0 3px var(--y)}.dr .n{background:var(--y);color:var(--ink)}
 #dl{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-top:8px}#dl button{min-height:44px;padding:4px}
 </style>
-<main id="album" hidden><div class="wrap"><div class="top"><h2>الألبوم</h2><button data-home>رجوع</button></div><p id="alc"></p><div class="board" id="alb"></div></div></main>
 <main id="daily" hidden><div class="wrap" style="max-width:620px"><div class="top"><h2>لغز النهارده</h2><button data-home>رجوع</button></div><p>نفس اللاعب للكل، ومعاك 7 محاولات. أبيض بإطار أصفر = صح، أصفر = قريب، غامق = غلط.</p><div class="dg" id="dg"></div><div id="dd"></div><div id="di"><input id="dq" placeholder="اكتب اسم لاعب" aria-label="اسم لاعب" autocomplete="off" style="margin-top:12px"><div id="dl"></div></div></div></main>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" id="sh"></div></div><div id="toast" role="status"></div><div id="emo" role="status"></div>
 <script>{
-/* ---------- players: id|name|nation|position|born|foot|shirt|pack|unlocked|leagues|clubs|titles
+/* ---------- players: id|name|nation|position|born|foot|shirt|group|leagues|clubs|titles
  leagues P Premier L LaLiga S SerieA B Bundesliga F Ligue1 K Saudi E Egyptian
  clubs R Real B Barca U ManUtd M Milan G PSG V Liverpool C Chelsea A Ahly Z Zamalek
  titles W WorldCup C ChampionsLeague D BallonDor N AFCON (to 2023) ---------- */
-const RAW=`messi|ميسي|ARG|FW|1987|L|10|now|1|LF|BG|WCD
-cris|كريستيانو|POR|FW|1985|R|7|now|1|PLSK|RU|CD
-mbappe|مبابي|FRA|FW|1998|R|10|now|1|FL|RG|W
-haaland|هالاند|NOR|FW|2000|L|9|now|1|BP||C
-vini|فينيسيوس|BRA|FW|2000|R|7|now|1|L|R|C
-jude|بيلينجهام|ENG|MF|2003|R|10|now|1|BL|R|C
-kdb|دي بروين|BEL|MF|1991|R|7|now|1|PBS|C|C
-modric|مودريتش|CRO|MF|1985|R|10|now|1|PLS|RM|CD
-yamal|لامين يامال|ESP|FW|2007|L|19|now|1|L|B|W
-pedri|بيدري|ESP|MF|2002|R|20|now|0|L|B|W
-neymar|نيمار|BRA|FW|1992|R|10|now|1|LFK|BG|C
-kane|هاري كين|ENG|FW|1993|R|9|now|1|PB||D
-vvd|فان دايك|NED|DF|1991|R|4|now|1|P|V|C
-alisson|أليسون|BRA|GK|1992|R|1|now|0|SP|V|C
-courtois|كورتوا|BEL|GK|1992|L|1|now|1|PL|RC|C
-neuer|نوير|GER|GK|1986|R|1|now|1|B||WC
-hakimi|حكيمي|MAR|DF|1998|R|2|now|1|LBSF|RG|C
-mane|ماني|SEN|FW|1992|R|10|now|1|PBK|V|CN
-benzema|بنزيما|FRA|FW|1987|R|9|now|1|FLK|R|CD
-kante|كانتي|FRA|MF|1991|R|13|now|0|PFK|C|WC
-rodri|رودري|ESP|MF|1996|R|16|now|0|LP|B|WCD
-griez|جريزمان|FRA|FW|1991|L|7|now|0|L|B|W
-donna|دوناروما|ITA|GK|1999|R|1|now|0|SFP|MG|C
-son|سون|KOR|FW|1992|R|7|now|0|BP||
-ramos|راموس|ESP|DF|1986|R|4|now|1|LF|RG|WC
-mahrez|محرز|ALG|FW|1991|L|7|now|1|PK||CN
-suarez|سواريز|URU|FW|1987|R|9|now|0|PL|BV|C
-zlatan|إبراهيموفيتش|SWE|FW|1981|R|10|leg|1|SLFP|BUMG|
-zidane|زيدان|FRA|MF|1972|R|10|leg|1|FSL|R|WCD
-dinho|رونالدينيو|BRA|FW|1980|R|10|leg|1|FLS|BMG|WCD
-r9|رونالدو الظاهرة|BRA|FW|1976|R|9|leg|1|LS|RBM|WD
-maradona|مارادونا|ARG|MF|1960|L|10|leg|1|LS|B|W
-pele|بيليه|BRA|FW|1940|R|10|leg|1|||W
-henry|تييري هنري|FRA|FW|1977|R|14|leg|1|FSPL|B|WC
-buffon|بوفون|ITA|GK|1978|R|1|leg|1|SF|G|W
-maldini|مالديني|ITA|DF|1968|R|3|leg|1|S|M|C
-beckham|بيكهام|ENG|MF|1975|R|7|leg|1|PLSF|RUMG|C
-kaka|كاكا|BRA|MF|1982|R|22|leg|0|SL|RM|WCD
-rcarlos|روبرتو كارلوس|BRA|DF|1973|L|3|leg|1|SL|R|WC
-iniesta|إنييستا|ESP|MF|1984|R|8|leg|1|L|B|WC
-xavi|تشافي|ESP|MF|1980|R|6|leg|0|L|B|WC
-casillas|كاسياس|ESP|GK|1981|L|1|leg|1|L|R|WC
-drogba|دروجبا|CIV|FW|1978|R|11|leg|1|FP|C|C
-etoo|إيتو|CMR|FW|1981|R|9|leg|1|LSP|RBC|CN
-gerrard|جيرارد|ENG|MF|1980|R|8|leg|0|P|V|C
-rooney|روني|ENG|FW|1985|R|10|leg|0|P|U|C
-robben|روبن|NED|FW|1984|L|10|leg|0|PLB|RC|C
-pirlo|بيرلو|ITA|MF|1979|R|21|leg|0|S|M|WC
-cafu|كافو|BRA|DF|1970|R|2|leg|0|SL|M|WC
-salah|محمد صلاح|EGY|FW|1992|L|11|egy|1|PSE|VC|C
-marmoush|مرموش|EGY|FW|1999|R|22|egy|1|BPE||
-shenawy|الشناوي|EGY|GK|1988|R|1|egy|1|E|A|
-trez|تريزيجيه|EGY|FW|1994|R|7|egy|1|EP|A|
-emam|إمام عاشور|EGY|MF|1998|R|22|egy|1|E|AZ|
-mostafa|مصطفى محمد|EGY|FW|1997|R|14|egy|0|EF|Z|
-monem|عبد المنعم|EGY|DF|1999|R|6|egy|0|EF|A|
-elneny|النني|EGY|MF|1992|R|17|egy|1|EP||
-hegazi|أحمد حجازي|EGY|DF|1991|R|6|egy|0|ESPK|A|
-shika|شيكابالا|EGY|FW|1986|L|10|egy|1|EK|Z|N
-trika|أبو تريكة|EGY|MF|1978|R|22|egy|1|E|A|N
-hadary|الحضري|EGY|GK|1973|R|1|egy|1|EK|AZ|N
-hossam|حسام حسن|EGY|FW|1966|R|9|egy|1|E|AZ|N
-hazem|حازم إمام|EGY|MF|1975|R|14|egy|0|ES|Z|N
-khatib|محمود الخطيب|EGY|FW|1954|R|10|egy|1|E|A|N
-gomaa|وائل جمعة|EGY|DF|1975|R|20|egy|0|E|A|N
-ahassan|أحمد حسن|EGY|MF|1975|R|17|egy|0|E|AZ|N
-zaki|عمرو زكي|EGY|FW|1983|R|9|egy|0|EP|Z|N
-meteb|عماد متعب|EGY|FW|1983|R|9|egy|0|EK|A|N
-barakat|محمد بركات|EGY|MF|1976|R|8|egy|0|EK|A|N
-zidan|محمد زيدان|EGY|FW|1981|R|10|egy|0|B||N
-majed|ماجد عبدالله|KSA|FW|1959|R|9|egy|0|K||
-jaber|سامي الجابر|KSA|FW|1972|R|9|egy|0|K||
-dawsari|سالم الدوسري|KSA|FW|1991|R|10|egy|1|KL||`;
+const RAW=`messi|ميسي|ARG|FW|1987|L|10|now|LF|BG|WCD
+cris|كريستيانو|POR|FW|1985|R|7|now|PLSK|RU|CD
+mbappe|مبابي|FRA|FW|1998|R|10|now|FL|RG|W
+haaland|هالاند|NOR|FW|2000|L|9|now|BP||C
+vini|فينيسيوس|BRA|FW|2000|R|7|now|L|R|C
+jude|بيلينجهام|ENG|MF|2003|R|10|now|BL|R|C
+kdb|دي بروين|BEL|MF|1991|R|7|now|PBS|C|C
+modric|مودريتش|CRO|MF|1985|R|10|now|PLS|RM|CD
+yamal|لامين يامال|ESP|FW|2007|L|19|now|L|B|W
+pedri|بيدري|ESP|MF|2002|R|20|now|L|B|W
+neymar|نيمار|BRA|FW|1992|R|10|now|LFK|BG|C
+kane|هاري كين|ENG|FW|1993|R|9|now|PB||D
+vvd|فان دايك|NED|DF|1991|R|4|now|P|V|C
+alisson|أليسون|BRA|GK|1992|R|1|now|SP|V|C
+courtois|كورتوا|BEL|GK|1992|L|1|now|PL|RC|C
+neuer|نوير|GER|GK|1986|R|1|now|B||WC
+hakimi|حكيمي|MAR|DF|1998|R|2|now|LBSF|RG|C
+mane|ماني|SEN|FW|1992|R|10|now|PBK|V|CN
+benzema|بنزيما|FRA|FW|1987|R|9|now|FLK|R|CD
+kante|كانتي|FRA|MF|1991|R|13|now|PFK|C|WC
+rodri|رودري|ESP|MF|1996|R|16|now|LP|B|WCD
+griez|جريزمان|FRA|FW|1991|L|7|now|L|B|W
+donna|دوناروما|ITA|GK|1999|R|1|now|SFP|MG|C
+son|سون|KOR|FW|1992|R|7|now|BP||
+ramos|راموس|ESP|DF|1986|R|4|now|LF|RG|WC
+mahrez|محرز|ALG|FW|1991|L|7|now|PK||CN
+suarez|سواريز|URU|FW|1987|R|9|now|PL|BV|C
+zlatan|إبراهيموفيتش|SWE|FW|1981|R|10|leg|SLFP|BUMG|
+zidane|زيدان|FRA|MF|1972|R|10|leg|FSL|R|WCD
+dinho|رونالدينيو|BRA|FW|1980|R|10|leg|FLS|BMG|WCD
+r9|رونالدو الظاهرة|BRA|FW|1976|R|9|leg|LS|RBM|WD
+maradona|مارادونا|ARG|MF|1960|L|10|leg|LS|B|W
+pele|بيليه|BRA|FW|1940|R|10|leg|||W
+henry|تييري هنري|FRA|FW|1977|R|14|leg|FSPL|B|WC
+buffon|بوفون|ITA|GK|1978|R|1|leg|SF|G|W
+maldini|مالديني|ITA|DF|1968|R|3|leg|S|M|C
+beckham|بيكهام|ENG|MF|1975|R|7|leg|PLSF|RUMG|C
+kaka|كاكا|BRA|MF|1982|R|22|leg|SL|RM|WCD
+rcarlos|روبرتو كارلوس|BRA|DF|1973|L|3|leg|SL|R|WC
+iniesta|إنييستا|ESP|MF|1984|R|8|leg|L|B|WC
+xavi|تشافي|ESP|MF|1980|R|6|leg|L|B|WC
+casillas|كاسياس|ESP|GK|1981|L|1|leg|L|R|WC
+drogba|دروجبا|CIV|FW|1978|R|11|leg|FP|C|C
+etoo|إيتو|CMR|FW|1981|R|9|leg|LSP|RBC|CN
+gerrard|جيرارد|ENG|MF|1980|R|8|leg|P|V|C
+rooney|روني|ENG|FW|1985|R|10|leg|P|U|C
+robben|روبن|NED|FW|1984|L|10|leg|PLB|RC|C
+pirlo|بيرلو|ITA|MF|1979|R|21|leg|S|M|WC
+cafu|كافو|BRA|DF|1970|R|2|leg|SL|M|WC
+salah|محمد صلاح|EGY|FW|1992|L|11|egy|PSE|VC|C
+marmoush|مرموش|EGY|FW|1999|R|22|egy|BPE||
+shenawy|الشناوي|EGY|GK|1988|R|1|egy|E|A|
+trez|تريزيجيه|EGY|FW|1994|R|7|egy|EP|A|
+emam|إمام عاشور|EGY|MF|1998|R|22|egy|E|AZ|
+mostafa|مصطفى محمد|EGY|FW|1997|R|14|egy|EF|Z|
+monem|عبد المنعم|EGY|DF|1999|R|6|egy|EF|A|
+elneny|النني|EGY|MF|1992|R|17|egy|EP||
+hegazi|أحمد حجازي|EGY|DF|1991|R|6|egy|ESPK|A|
+shika|شيكابالا|EGY|FW|1986|L|10|egy|EK|Z|N
+trika|أبو تريكة|EGY|MF|1978|R|22|egy|E|A|N
+hadary|الحضري|EGY|GK|1973|R|1|egy|EK|AZ|N
+hossam|حسام حسن|EGY|FW|1966|R|9|egy|E|AZ|N
+hazem|حازم إمام|EGY|MF|1975|R|14|egy|ES|Z|N
+khatib|محمود الخطيب|EGY|FW|1954|R|10|egy|E|A|N
+gomaa|وائل جمعة|EGY|DF|1975|R|20|egy|E|A|N
+ahassan|أحمد حسن|EGY|MF|1975|R|17|egy|E|AZ|N
+zaki|عمرو زكي|EGY|FW|1983|R|9|egy|EP|Z|N
+meteb|عماد متعب|EGY|FW|1983|R|9|egy|EK|A|N
+barakat|محمد بركات|EGY|MF|1976|R|8|egy|EK|A|N
+zidan|محمد زيدان|EGY|FW|1981|R|10|egy|B||N
+majed|ماجد عبدالله|KSA|FW|1959|R|9|egy|K||
+jaber|سامي الجابر|KSA|FW|1972|R|9|egy|K||
+dawsari|سالم الدوسري|KSA|FW|1991|R|10|egy|KL||`;
 /* nation: name, continent, flag, shirt, trim, number */
 const NAT={ARG:['الأرجنتين','SA','h#74acdf,#fff,#74acdf|sun','#74acdf','#fff','#10243a'],POR:['البرتغال','EU','v#046a38,#da291c,#da291c','#c8102e','#046a38','#ffd54a'],FRA:['فرنسا','EU','v#0055a4,#fff,#ef4135','#1f3a8a','#fff','#fff'],NOR:['النرويج','EU','x#ba0c2f,#fff,#00205b','#ba0c2f','#00205b','#fff'],BRA:['البرازيل','SA','br','#ffdc02','#009b3a','#0b6b34'],ENG:['إنجلترا','EU','x#fff,#fff,#ce1124','#fff','#1b2a57','#1b2a57'],BEL:['بلجيكا','EU','v#111,#fdda24,#ef3340','#d31f35','#111','#fdda24'],CRO:['كرواتيا','EU','h#e4002b,#fff,#171796','#e4002b','#fff','#fff'],ESP:['إسبانيا','EU','h#aa151b,#f1bf00,#f1bf00,#aa151b','#c60b1e','#f1bf00','#f1bf00'],NED:['هولندا','EU','h#ae1c28,#fff,#21468b','#f36c21','#111','#111'],GER:['ألمانيا','EU','h#111,#d00,#ffce00','#fff','#111','#111'],MAR:['المغرب','AF','h#c1272d|star#006233','#c1272d','#006233','#fff'],SEN:['السنغال','AF','v#00853f,#fdef42,#e31b23|star#00853f','#fff','#00853f','#00853f'],ITA:['إيطاليا','EU','v#009246,#fff,#ce2b37','#1565c0','#fff','#fff'],KOR:['كوريا الجنوبية','AS','h#fff|kr','#e3243b','#111','#fff'],ALG:['الجزائر','AF','v#006633,#fff|star#d21034','#fff','#006633','#006633'],URU:['أوروجواي','SA','h#fff,#0038a8,#fff,#0038a8,#fff','#6cb4ee','#111','#111'],SWE:['السويد','EU','x#006aa7,#fecc02,#fecc02','#fecc02','#006aa7','#006aa7'],CIV:['كوت ديفوار','AF','v#f77f00,#fff,#009e60','#f77f00','#009e60','#fff'],CMR:['الكاميرون','AF','v#007a5e,#ce1126,#fcd116|star#fcd116','#007a5e','#ce1126','#fcd116'],EGY:['مصر','AF','h#ce1126,#fff,#111|sun','#ce1126','#111','#fff'],KSA:['السعودية','AS','h#006c35|sword','#fff','#006c35','#006c35']};
 const POS={GK:'حارس',DF:'دفاع',MF:'وسط',FW:'هجوم'},CONT={EU:'أوروبا',SA:'أمريكا الجنوبية',AF:'أفريقيا',AS:'آسيا'};
 const LG={P:'الإنجليزي',L:'الإسباني',S:'الإيطالي',B:'الألماني',F:'الفرنسي',K:'السعودي',E:'المصري'};
 const CL={R:'ريال مدريد',B:'برشلونة',U:'مانشستر يونايتد',M:'ميلان',G:'باريس سان جيرمان',V:'ليفربول',C:'تشيلسي',A:'الأهلي',Z:'الزمالك'};
 const TT={W:'كأس العالم',C:'دوري أبطال أوروبا',D:'الكرة الدهب',N:'كأس أفريقيا'};
-const P={};const IDS=RAW.split('\n').map(r=>{const a=r.split('|');P[a[0]]={id:a[0],n:a[1],nat:a[2],pos:a[3],y:+a[4],ft:a[5],no:a[6],pk:a[7],un:a[8]==='1',lg:a[9],cl:a[10],tt:a[11],c:NAT[a[2]][1]};return a[0]});
+const P={};const IDS=RAW.split('\n').map(r=>{const a=r.split('|');P[a[0]]={id:a[0],n:a[1],nat:a[2],pos:a[3],y:+a[4],ft:a[5],no:a[6],pk:a[7],lg:a[8],cl:a[9],tt:a[10],c:NAT[a[2]][1]};return a[0]});
 const ARABS='EGY KSA MAR ALG';
 /* ---------- questions the game answers by itself ---------- */
 const Q={
@@ -190,12 +187,11 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],
 const CFG0={turn:30,round:0,bo:3,size:24,lie:1,pow:1,pk:'all'};
 const CFGOK={turn:[10,15,20,30,45,60,0],round:[0,3,5,7,10],bo:[1,3,5],size:[16,20,24],lie:[1,0],pow:[1,0],pk:['all','now','leg','egy']};
 let G=null;
-function newMatch(cfg,names,un){G={ph:'play',cfg,nm:names,sc:[0,0],gn:0,mid:Math.random().toString(36).slice(2,9),un,first:rnd(2),en:0,ev:null,emo:null};newGame()}
+function newMatch(cfg,names){G={ph:'play',cfg,nm:names,sc:[0,0],gn:0,mid:Math.random().toString(36).slice(2,9),first:rnd(2),en:0,ev:null,emo:null};newGame()}
 function ev(t,by,o){G.ev={n:++G.en,t,by,...o}}
 function newGame(){
-  const c=G.cfg,own=new Set(G.un);let pool=IDS.filter(i=>c.pk==='all'||P[i].pk===c.pk);
-  let b=shuf(pool.filter(i=>own.has(i))).slice(0,c.size);
-  if(b.length<c.size)b=b.concat(shuf(pool.filter(i=>!b.includes(i)))).slice(0,c.size);
+  const c=G.cfg;let pool=IDS.filter(i=>c.pk==='all'||P[i].pk===c.pk);
+  let b=shuf(pool).slice(0,c.size);
   if(b.length<c.size)b=b.concat(shuf(IDS.filter(i=>!b.includes(i)))).slice(0,c.size);
   b=shuf(b);const s=shuf(b);
   Object.assign(G,{ph:'play',gn:G.gn+1,board:b,sec:[s[0],s[1]],log:[[],[]],x:[[],[]],hand:[[],[]],lie:[c.lie,c.lie],pw:[0,1].map(()=>({v:c.lie&&c.pow?1:0,y:c.pow,s:c.pow})),skip:[0,0],q:null,win:null,done:false,pen:null,gdl:c.round?Date.now()+c.round*60000:0});
@@ -287,10 +283,9 @@ function bot(){
   const bal=q=>Math.abs(C.filter(id=>qv(q,id)).length-C.length/2);act(1,{t:'ask',q:G.hand[1].slice().sort((a,b)=>bal(a)-bal(b))[0]});return true}
 /* ---------- storage ---------- */
 const $=i=>document.getElementById(i),LSK='min-elle3eb';let S={};try{S=JSON.parse(localStorage.getItem(LSK))||{}}catch(e){}
-S={name:'',got:[],cfg:{},snd:true,d:null,mid:'',...S};if(!Array.isArray(S.got))S.got=[];
+S={name:'',cfg:{},snd:true,d:null,...S};
 const save=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
 const ses={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{v?sessionStorage.setItem(k,JSON.stringify(v)):sessionStorage.removeItem(k)}catch(e){}}};
-const owned=()=>IDS.filter(i=>P[i].un||S.got.includes(i));
 const clean=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'').trim().slice(0,14);
 const goodCfg=c=>{const o={...CFG0};for(const k in CFGOK)if(c&&CFGOK[k].includes(c[k]))o[k]=c[k];return o};
 /* ---------- drawing ---------- */
@@ -311,14 +306,14 @@ function tone(f,d,at=0,ty='square',v=.07){if(!AC||!S.snd)return;const t=AC.curre
 function crowd(d,f,v){if(!AC||!S.snd)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(i/n,.5));const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
 const SND={whistle(){tone(2350,.16,0,'square',.05);tone(2350,.4,.22,'square',.05)},cheer(){crowd(2.4,1000,.5)},boo(){crowd(1.6,260,.7);tone(120,.9,0,'sawtooth',.05)},flip(){tone(320,.08,0,'triangle',.12);tone(480,.08,.07,'triangle',.12)},tick(){tone(900,.05,0,'sine',.1)}};
 /* ---------- screens ---------- */
-const SC=['home','lobby','play','album','daily'];function show(id){SC.forEach(s=>$(s).hidden=s!==id);if(id!=='play'&&id!=='lobby')closeSheet();scrollTo(0,0)}
+const SC=['home','lobby','play','daily'];function show(id){SC.forEach(s=>$(s).hidden=s!==id);if(id!=='play'&&id!=='lobby')closeSheet();scrollTo(0,0)}
 let sheetFn=null;function sheet(fn){sheetFn=fn;$('sheet').hidden=false;$('sh').innerHTML=fn()+'<button class="k" data-close>اقفل</button>';$('sh').querySelector('button').focus()}
 function closeSheet(){sheetFn=null;$('sheet').hidden=true}
 $('sheet').onclick=e=>{if(e.target===$('sheet')||e.target.closest('[data-close]'))closeSheet()};addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function toast(t,c=''){const e=$('toast');e.className='';e.textContent=t;void e.offsetWidth;e.className='on '+c}
 const EMO=['😂 يا راجل؟','🤥 كداب!','😎 سهلة','😱 لااا','🔥 جامد','📺 VAR يا حكم','🥱 يلا بقى','👏 برافو'];
 /* ---------- match view ---------- */
-let V=null,vAt=0,mode='',seenEv=0,seenEmo=0,gkey='',man={},emoOpen=false,lastTick=0,reward=null;
+let V=null,vAt=0,mode='',seenEv=0,seenEmo=0,gkey='',man={},emoOpen=false,lastTick=0;
 function send(m){if(mode==='guest'){NET.acts.push({n:++NET.n,m});NET.pub()}else if(G){act(0,m);push()}}
 function onView(v){const first=!V||V.mid!==v.mid;V=v;vAt=performance.now();
   if(v.ph==='lobby'){lobby();return}
@@ -347,7 +342,7 @@ function render(){
   const v=V,me=v.me,op=1-me,on=v.nm[op],g=$('game');
   $('sb').innerHTML=`<span>${v.nm[me]}</span><div class="d">${v.sc[me]} - ${v.sc[op]}</div><span>${on}</span>`;
   if(v.ph==='pen'){renderPen();return}if(v.ph==='over'){renderOver();return}
-  const key='b'+v.mid+v.gn;if(gkey!==key){gkey=key;man={};closeSheet();reward=null;g.innerHTML=`<div class="msg"><span id="ms" aria-live="polite"></span><small id="mc"></small></div><div class="board" id="bd">${v.board.map(id=>card(id,'','button',`data-p="${id}"`)).join('')}</div><div class="hand" id="hd"></div>`}
+  const key='b'+v.mid+v.gn;if(gkey!==key){gkey=key;man={};closeSheet();g.innerHTML=`<div class="msg"><span id="ms" aria-live="polite"></span><small id="mc"></small></div><div class="board" id="bd">${v.board.map(id=>card(id,'','button',`data-p="${id}"`)).join('')}</div><div class="hand" id="hd"></div>`}
   let up=0;for(const b of $('bd').children){const id=b.dataset.p,f=flipped(id);if(!f)up++;b.classList.toggle('off',f);b.classList.toggle('mine',id===v.sec);b.setAttribute('aria-label',P[id].n+(f?' (مقلوب)':''))}
   const my=v.turn===me,L=v.log[v.log.length-1];
   const lastA=L&&L.s!=='bonus'?`${Q[L.q][0]} ${L.s==='void'?'اتلغت':L.a?'آه':'لأ'}`:'';
@@ -365,9 +360,7 @@ function renderPen(){const v=V,p=v.pen,me=v.me,op=1-me;closeSheet();gkey='pen';
   const head=p.st==='res'?(p.w===me?'جووول!':p.w===op?'جول ليه':'ضاعت من الاتنين'):p.el<0?'استعد...':'مين ده؟';
   $('game').innerHTML=`<div class="pen"><h2>ضربات جزاء</h2><div class="dots"><span>${v.nm[me]} ${dots(p.g[me])}</span><span>${dots(p.g[op])} ${v.nm[op]}</span></div><div class="goal">${head}</div><div class="hints">${p.h.map(h=>`<div>${h}</div>`).join('')}</div><div class="opt">${p.o.map(id=>`<button data-k="${id}" class="${p.t===id?'ok':p.mine===id&&p.st==='res'?'no':''}" ${p.mine||p.st==='res'||p.el<0?'disabled':''} ${p.mine===id?'style="outline:3px solid var(--y)"':''}>${P[id].n}</button>`).join('')}</div><p class="note">${p.mine&&p.st==='aim'?'اخترت '+P[p.mine].n+'، مستنيين النتيجة':'ليك اختيار واحد. الأسرع بإجابة صح يسجّل، وأول واحد يوصل 3 يكسب.'}</p></div>`}
 function renderOver(){const v=V,me=v.me,op=1-me,w=v.win===me,key='o'+v.mid+v.gn+v.sc;if(gkey===key)return;gkey=key;closeSheet();
-  if(v.done&&S.mid!==v.mid){S.mid=v.mid;const lk=shuf(IDS.filter(i=>!owned().includes(i))).slice(0,w?3:1);S.got.push(...lk);save();reward=lk}
-  const pk=v.done&&reward?(reward.length?`<div class="panel"><h3 style="font-size:26px;margin-bottom:10px">${w?'باكدج الفوز: 3 لاعيبة':'جايزة ترضية: لاعب'}</h3><div class="pack">${reward.map(i=>card(i)).join('')}</div></div>`:'<p>جمعت كل اللاعيبة!</p>'):'';
-  $('game').innerHTML=`<div class="res"><h2>${v.done?(w?'كسبت الماتش!':'خسرت الماتش'):(w?'كسبت الجيم!':'خسرت الجيم')}</h2><p>${v.why==='pen'?'بضربات الجزاء':w?`عرفت لاعب ${v.nm[op]}`:`${v.nm[op]} عرف لاعبك`}</p><div class="two"><div>لاعبك${card(v.rv[me])}</div><div>لاعب ${v.nm[op]}${card(v.rv[op])}</div></div>${pk}<button class="y d" style="font-size:26px;min-height:58px" data-next>${v.done?(mode==='solo'?'ماتش جديد':'ارجع للأوضة'):v.tie?'على ضربات الجزاء':'الجيم اللي بعده'}</button></div>`}
+  $('game').innerHTML=`<div class="res"><h2>${v.done?(w?'كسبت الماتش!':'خسرت الماتش'):(w?'كسبت الجيم!':'خسرت الجيم')}</h2><p>${v.why==='pen'?'بضربات الجزاء':w?`عرفت لاعب ${v.nm[op]}`:`${v.nm[op]} عرف لاعبك`}</p><div class="two"><div>لاعبك${card(v.rv[me])}</div><div>لاعب ${v.nm[op]}${card(v.rv[op])}</div></div><button class="y d" style="font-size:26px;min-height:58px" data-next>${v.done?(mode==='solo'?'ماتش جديد':'ارجع للأوضة'):v.tie?'على ضربات الجزاء':'الجيم اللي بعده'}</button></div>`}
 const logSheet=()=>`<h2>الإجابات اللي خدتها</h2>${V.log.length?`<ul class="lg">${V.log.map((e,i)=>`<li class="${e.s==='void'?'v':e.s==='lie'?'l':''}"><span>${Q[e.q][0]} ${e.a?'آه':'لأ'}${e.s==='lie'?' (كان كداب)':e.s==='ok'?' (اتأكدت)':e.s==='bonus'?' (هدية الـ VAR)':''}</span>${!e.s&&V.turn===V.me&&V.st==='ask'&&V.pw.v&&!V.pu?`<button class="r" data-v="${i}">راجعها</button>`:''}</li>`).join('')}</ul>`:'<p>لسه ما سألتش.</p>'}<h2>اللي ${V.nm[1-V.me]} عرفه عنك</h2>${V.olog.length?`<ul class="lg">${V.olog.map(e=>`<li class="${e.s==='void'?'v':''}"><span>${Q[e.q][0]} ${e.a?'آه':'لأ'}</span></li>`).join('')}</ul>`:'<p>ولا حاجة لسه.</p>'}`;logSheet.live=true;
 function cardSheet(id){const f=()=>`<div class="prof">${card(id)}<div><h2>${P[id].n}</h2>${facts(P[id])}</div></div>${V.turn===V.me&&V.st==='ask'&&!V.x.includes(id)?`<button class="r d" style="font-size:24px" data-g="${id}">هو ده! خمّن ${P[id].n}</button><p class="note">لو غلط، ${V.nm[1-V.me]} ياخد دورين.</p>`:''}<button data-m="${id}">${flipped(id)?'رجّع الكارت':'اقلب الكارت'}</button>`;f.live=true;sheet(f)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!V&&!b.dataset.home)return;const d=b.dataset;
@@ -382,7 +375,7 @@ setInterval(()=>{if(!V||$('play').hidden)return;const l=left(),T=V.cfg.turn*1000
   if(on){t.firstChild.style.width=Math.min(100,l/T*100)+'%';t.classList.toggle('lo',l<5000);const s=Math.ceil(l/1000);const mine=V.st==='ask'?V.turn===V.me:V.turn!==V.me;if(s<=5&&s>0&&mine&&s!==lastTick){lastTick=s;SND.tick()}}
   const c=$('gc');if(c)c.textContent=V.gms!=null?' · '+mmss(V.gms-(performance.now()-vAt)):''},200);
 /* ---------- solo ---------- */
-function startSolo(){mode='solo';NET.stop();V=null;newMatch(goodCfg(S.cfg),[me(),'الكمبيوتر'],owned());push()}
+function startSolo(){mode='solo';NET.stop();V=null;newMatch(goodCfg(S.cfg),[me(),'الكمبيوتر']);push()}
 const me=()=>clean(S.name)||'لاعب';
 function push(){if(!G)return;onView(view(0));if(mode==='host')NET.pub()}
 setInterval(()=>{if(!G||(mode!=='solo'&&mode!=='host'))return;
@@ -402,13 +395,13 @@ const NET={c:null,code:'',id:'',opp:null,seen:0,ack:0,acts:[],n:0,lt:0,ok:false,
    c.on('message',(tp,m)=>{if(gen!==NET.gen||m.length>20000)return;try{const o=JSON.parse(new TextDecoder().decode(m));if(o&&typeof o==='object')fn(o)}catch(e){}});c.on('error',()=>{})})},
  tx(s,o){if(NET.c&&NET.c.connected)NET.c.publish(`gwkora1/${NET.code}/${s}`,JSON.stringify(o),{qos:0})},
  pub(){if(mode==='host'){if(NET.opp)NET.tx('h',{to:NET.opp.id,v:G.ph==='lobby'?{ph:'lobby',cfg:G.cfg,me:1,nm:G.nm,mid:G.mid}:view(1),ack:NET.ack});ses.set('gw-host',{code:NET.code,G,opp:NET.opp,ack:NET.ack})}
-  else if(mode==='guest')NET.tx('g',{id:NET.id,nm:me(),un:S.got,a:NET.acts})}};
+  else if(mode==='guest')NET.tx('g',{id:NET.id,nm:me(),a:NET.acts})}};
 const deep=o=>typeof o==='string'?o.replace(/[<>&"'`]/g,''):Array.isArray(o)?o.map(deep):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,deep(v)])):o;
 function hostMsg(m){const id=clean(m.id);if(!id)return;
   if(m.bye){if(NET.opp&&NET.opp.id===id){NET.opp=null;G.ph='lobby';push()}return}
-  if(!NET.opp||(NET.opp.id!==id&&!NET.here()&&G.ph==='lobby')){NET.opp={id,un:[]};NET.ack=0;G.ph='lobby';SND.whistle()}
+  if(!NET.opp||(NET.opp.id!==id&&!NET.here()&&G.ph==='lobby')){NET.opp={id};NET.ack=0;G.ph='lobby';SND.whistle()}
   if(NET.opp.id!==id){NET.tx('h',{to:id,full:1});return}
-  const was=NET.here(),nm=clean(m.nm)||'صاحبك';NET.seen=Date.now();NET.opp.un=Array.isArray(m.un)?m.un.filter(i=>P[i]):[];let ch=!was||G.nm[1]!==nm;G.nm[1]=nm;
+  const was=NET.here(),nm=clean(m.nm)||'صاحبك';NET.seen=Date.now();let ch=!was||G.nm[1]!==nm;G.nm[1]=nm;
   for(const a of Array.isArray(m.a)?m.a.slice(0,20):[])if(a&&a.n>NET.ack){NET.ack=a.n;act(1,a.m);ch=true}if(ch)push()}
 async function host(old){fail('');busy(1);NET.stop();mode='host';V=null;const go=async(b,code)=>{NET.code=code;await NET.open(b,`gwkora1/${code}/g`,hostMsg)};
   try{if(old)await go(old.code[0]==='H'?'H':'E',old.code);else try{await go('E',rs(1,CH.replace('H',''))+rs(4,CH))}catch(e){if(e==='lib'||csp)throw e;await go('H','H'+rs(4,CH))}
@@ -435,10 +428,8 @@ let lkey='';function lobby(){const h=mode==='host',c=h?G.cfg:goodCfg(V.cfg),nm=h
   $('lwho').textContent=h?'انت صاحب الأوضة، ظبطها زي ما تحب.':`${nm[0]} هو اللي بيظبط ويبدأ.`;if(!$('lset').contains(document.activeElement))$('lset').innerHTML=setHtml(c,!h);$('bStart').hidden=!h;$('bStart').disabled=!here}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.s;if(!k)return;S.cfg={...goodCfg(S.cfg),[k]:k==='pk'?e.target.value:+e.target.value};save();if(mode==='host'&&G&&G.ph==='lobby'){G.cfg=goodCfg(S.cfg);NET.pub()}});
 $('lcode').onclick=e=>{if(e.target.id!=='bCopy')return;const u=location.href.split('#')[0]+'#'+NET.code;const ok=()=>e.target.textContent='اتنسخ! ابعته لصاحبك',no=()=>e.target.textContent='انسخ الكود بإيدك: '+NET.code;try{navigator.clipboard.writeText(u).then(ok,no)}catch(x){no()}};
-$('bStart').onclick=()=>{if(!NET.here())return;const un=[...new Set([...owned(),...NET.opp.un])],nm=G.nm;newMatch(goodCfg(S.cfg),nm,un);push()};
+$('bStart').onclick=()=>{if(!NET.here())return;newMatch(goodCfg(S.cfg),G.nm);push()};
 $('bLeave1').onclick=quit;$('bLeave2').onclick=()=>{if(mode==='solo'){quit();return}sheet(()=>'<h2>تخرج من الماتش؟</h2><p>الماتش هيقف عند صاحبك.</p><button class="r" id="bQ">اخرج</button>');$('bQ').onclick=quit};
-/* ---------- album ---------- */
-function album(){const o=owned();$('alc').textContent=`معاك ${o.length} من ${IDS.length}. اكسب ماتشات عشان تفتح باكدجات، واللاعيبة الجديدة بتدخل في البورد.`;$('alb').innerHTML=IDS.slice().sort((a,b)=>o.includes(b)-o.includes(a)).map(i=>o.includes(i)?card(i):`<div class="c lk">${shirt({...P[i],no:'?'})}<b>؟؟؟</b><small>${POS[P[i].pos]}</small></div>`).join('');show('album')}
 /* ---------- daily puzzle: same player for everyone on the same date ---------- */
 const DAYS=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 function dailyId(n){let s=(Math.floor(n/IDS.length)+77)>>>0;const r=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},a=IDS.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a[n%a.length]}
@@ -458,7 +449,7 @@ $('fan').innerHTML=card('salah')+'<div class="c q">؟</div>'+card('messi');$('cr
 $('name').value=S.name;$('name').oninput=()=>{S.name=clean($('name').value);save()};
 $('bNew').onclick=()=>host();$('bJoin').onclick=()=>join($('code').value);$('code').onkeydown=e=>{if(e.key==='Enter')join($('code').value)};
 $('bSolo').onclick=()=>{sheet(()=>`<h2>ضد الكمبيوتر</h2><div class="set">${setHtml(goodCfg(S.cfg))}</div><button class="y d" style="font-size:25px" id="bGo">ابدأ</button>`);$('bGo').onclick=()=>{closeSheet();startSolo()}};
-$('bDaily').onclick=daily;$('bAlbum').onclick=album;$('bHow').onclick=()=>sheet(HOW);document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
+$('bDaily').onclick=daily;$('bHow').onclick=()=>sheet(HOW);document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
 const snd=()=>$('bSnd').textContent=S.snd?'الصوت شغال':'الصوت مقفول';$('bSnd').onclick=()=>{S.snd=!S.snd;save();snd();wake()};snd();
 back();{const h=location.hash.slice(1);if(/^[A-Z0-9]{5}$/i.test(h)&&!ses.get('gw-host')){$('code').value=h.toUpperCase();if(ses.get('gw-guest')&&ses.get('gw-guest').code===h.toUpperCase())$('bBack').click()}}
 }</script></body></html>
