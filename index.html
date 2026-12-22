@@ -21,7 +21,9 @@ input,select{background:#fff;color:var(--ink);border:2px solid var(--deep);borde
 .c{position:relative;display:block;width:100%;padding:0;min-height:0;border-radius:10px;overflow:hidden;background:var(--chalk);color:var(--ink);box-shadow:0 2px 0 #0006;text-align:center;transition:transform .35s,opacity .35s}
 .c svg.sh{display:block;width:100%;height:auto;aspect-ratio:60/42;background:#dfe9d8}.c .fl{position:absolute;top:5px;inset-inline-start:5px;width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px #0004;display:block}
 .c b{display:block;font-weight:900;font-size:13px;line-height:1.15;padding:3px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c small{display:block;font-size:13px;line-height:1.2;color:var(--mut);padding-bottom:4px}
-.c.off{transform:rotateX(60deg) scale(.86);opacity:.28;background:#33463a;color:#fff}.c.off small{color:#fff}.c.mine{outline:3px solid var(--y)}
+@media(max-width:639px){#play .board .c b{height:22px;display:grid;place-content:center;padding:0 2px}#play .board .c b.ln{font-size:11px;line-height:1;white-space:normal;overflow:visible}}.c.off{transform:scale(.94);background:#3c4a42;color:#fff;box-shadow:none}.c.off small{color:#fff}.c.off svg{filter:grayscale(1) brightness(.62)}
+.c.off::after{content:"";position:absolute;top:4px;inset-inline:0;margin:auto;width:46%;height:52%;background:linear-gradient(45deg,transparent 45%,#ff5148 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#ff5148 45% 55%,transparent 55%)}
+.c.mine{outline:3px solid var(--y)}
 /* home */
 #home{min-height:100%;display:grid;grid-template-rows:auto 1fr;max-width:none;padding:0}
 .hero{position:relative;overflow:hidden;padding:26px 16px 34px;text-align:center;background:linear-gradient(#0a2a3f,#14606a 62%,#0b3a22 62%,#0b3a22 70%,transparent 70%)}
@@ -605,7 +607,7 @@ function flag(n){const[f,...xs]=NAT[n][2].split('|'),k=f[0],a=f.slice(1).split('
     star:`<path fill="${c}" d="m12 4 1 3h3l-2.4 1.8.9 3L12 10l-2.5 1.8.9-3L8 7h3z"/>`,disc:`<circle cx="12" cy="8" r="5" fill="${c}"/>`,dot:`<circle cx="12" cy="8" r="2.6" fill="${c}"/>`,can:`<path fill="${c}" d="M0 0h10v8H0z"/>`,tri:`<path fill="${c}" d="M0 0l11 8L0 16z"/>`,bar:`<path fill="${c}" d="M0 0h7v16H0z"/>`,salt:`<path stroke="${c}" stroke-width="3" d="M0 0l24 16M24 0L0 16"/>`,plus:`<path fill="${c}" d="M10 3h4v3h3v4h-3v3h-4v-3H7V6h3z"/>`}[w]}
   return`<svg class="fl" viewBox="0 0 24 16" aria-hidden="true">${s}</svg>`}
 function shirt(p){const[,,,b,t,c]=NAT[p.nat];return`<svg class="sh" viewBox="0 0 60 42" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M0 34h60v8H0z" fill="#c6d8bc"/><path fill="${t}" d="m21 5-12 5-5 12 8 4 4-7zm18 0 12 5 5 12-8 4-4-7z"/><path fill="${b}" d="M21 5q9 6 18 0l6 5-1 32H16L15 10z"/><path fill="#0002" d="M39 5l6 5-1 32h-7z"/><path fill="none" stroke="${t}" stroke-width="2" d="M21 5q9 7 18 0"/><text x="30" y="32" text-anchor="middle" font-family="Lalezar,Cairo" font-size="19" fill="${c}">${p.no}</text></svg>`}
-const card=(id,cl='',tag='div',at='')=>{const p=P[id];return p?`<${tag} class="c ${cl}" ${at}>${shirt(p)}${flag(p.nat)}<b>${p.n}</b><small>${POS[p.pos]}</small></${tag}>`:''};
+const card=(id,cl='',tag='div',at='')=>{const p=P[id];return p?`<${tag} class="c ${cl}" ${at}>${shirt(p)}${flag(p.nat)}<b class="${p.n.length>10?'ln':''}">${p.n}</b><small>${POS[p.pos]}</small></${tag}>`:''};
 const list=(s,m)=>[...s].map(k=>m[k]).join('، ')||'مفيش';
 const facts=p=>`<p><b>${NAT[p.nat][0]}</b> · ${POS[p.pos]} · مواليد ${p.y} · ${({L:'أشول',R:'يمين',B:'بالرجلين'})[p.ft]}</p><p><b>دوريات:</b> ${list(p.lg,LG)}</p><p><b>أندية معروفة:</b> ${list(p.cl,CL)}</p><p><b>بطولات:</b> ${list(p.tt,TT)}</p>`;
 /* ---------- sound ---------- */
@@ -707,21 +709,25 @@ const NET={c:null,code:'',id:'',opp:null,seen:0,ack:0,acts:[],n:0,lt:0,ok:false,
 const deep=o=>typeof o==='string'?o.replace(/[<>&"'`]/g,''):Array.isArray(o)?o.map(deep):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,deep(v)])):o;
 function hostMsg(m){const id=clean(m.id);if(!id)return;
   if(m.bye){if(NET.opp&&NET.opp.id===id){NET.opp=null;G.ph='lobby';push()}return}
-  if(!NET.opp||(NET.opp.id!==id&&!NET.here()&&G.ph==='lobby')){NET.opp={id};NET.ack=0;G.ph='lobby';SND.whistle()}
+  if(!NET.opp){NET.opp={id};NET.ack=0;G.ph='lobby';SND.whistle()}
+  else if(NET.opp.id!==id&&!NET.here()){NET.opp={id};NET.ack=0;SND.whistle()} // friend reopened the link: same seat, same match
   if(NET.opp.id!==id){NET.tx('h',{to:id,full:1});return}
   const was=NET.here(),nm=clean(m.nm)||'صاحبك';NET.seen=Date.now();let ch=!was||G.nm[1]!==nm;G.nm[1]=nm;
   for(const a of Array.isArray(m.a)?m.a.slice(0,20):[])if(a&&a.n>NET.ack){NET.ack=a.n;act(1,a.m);ch=true}if(ch)push()}
-async function host(old){fail('');busy(1);NET.stop();mode='host';V=null;const go=async(b,code)=>{NET.code=code;await NET.open(b,`gwkora1/${code}/g`,hostMsg)};
+async function host(old){fail('');busy(1);NET.stop();mode='host';V=null;awake();const go=async(b,code)=>{NET.code=code;await NET.open(b,`gwkora1/${code}/g`,hostMsg)};
   try{if(old)await go(old.code[0]==='H'?'H':'E',old.code);else try{await go('E',rs(1,CH.replace('H',''))+rs(4,CH))}catch(e){if(e==='lib'||csp)throw e;await go('H','H'+rs(4,CH))}
     if(old){NET.lt=Date.now();G=old.G;NET.opp=old.opp;NET.ack=old.ack;const d=Date.now();if(G.dl)G.dl=d+15000}else G={ph:'lobby',cfg:goodCfg(S.cfg),nm:[me(),''],mid:'L',sc:[0,0],en:0};push()}catch(e){netFail(e)}busy(0)}
-let gotHost=0;
+let gotHost=0,full=false,lostT=0,wl=null;
+/* keep the phone screen on during a match, and catch up at once when the page comes back */
+async function awake(){try{if(!wl&&navigator.wakeLock&&!document.hidden&&(mode==='host'||mode==='guest')){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode){awake();NET.pub()}});
 async function join(code,id){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return fail('اكتب كود الأوضة: 5 حروف وأرقام.');
-  fail('');busy(1);NET.stop();G=null;V=null;mode='guest';NET.code=code;NET.id=id||rs(12,CH);NET.n=Date.now();gotHost=0;
-  try{await NET.open(code[0]==='H'?'H':'E',`gwkora1/${code}/h`,m=>{if(m.to!==NET.id)return;if(m.full){quit();fail('الأوضة فيها لاعبين اتنين خلاص.');return}gotHost=Date.now();NET.acts=NET.acts.filter(a=>a.n>m.ack);if(m.bye){quit();fail('صاحب الأوضة قفلها.');return}
+  fail('');busy(1);NET.stop();G=null;V=null;mode='guest';NET.code=code;NET.id=id||rs(12,CH);NET.n=Date.now();gotHost=0;full=false;awake();
+  try{await NET.open(code[0]==='H'?'H':'E',`gwkora1/${code}/h`,m=>{if(m.to!==NET.id)return;if(m.full){full=true;return}gotHost=Date.now();NET.acts=NET.acts.filter(a=>a.n>m.ack);if(m.bye){quit();fail('صاحب الأوضة قفلها.');return}
       const v=deep(m.v);if(v&&Array.isArray(v.nm)&&v.me===1)try{onView(v)}catch(e){console.error(e)}});
-    ses.set('gw-guest',{code,id:NET.id});NET.pub();setTimeout(()=>{if(mode==='guest'&&NET.code===code&&!gotHost){quit();fail('مفيش أوضة شغالة بالكود ده. اتأكد من الكود، وإن صاحبك فاتح الصفحة.')}busy(0)},9000)}catch(e){netFail(e);busy(0)}}
+    ses.set('gw-guest',{code,id:NET.id});NET.pub();setTimeout(()=>{if(mode==='guest'&&NET.code===code&&!gotHost){const f=full;quit();fail(f?'الأوضة فيها لاعبين اتنين خلاص.':'مفيش أوضة شغالة بالكود ده. اتأكد من الكود، وإن صاحبك فاتح الصفحة.')}busy(0)},9000)}catch(e){netFail(e);busy(0)}}
 setInterval(()=>{if(mode==='host'||mode==='guest')NET.pub();
-  const lost=mode==='host'?G&&G.ph!=='lobby'&&!NET.here():mode==='guest'&&gotHost&&Date.now()-gotHost>7000;if(lost&&!$('play').hidden)toast('النت قطع عند التاني، مستنيينه يرجع')
+  const lost=mode==='host'?G&&G.ph!=='lobby'&&!NET.here():mode==='guest'&&gotHost&&Date.now()-gotHost>7000;if(lost&&!$('play').hidden&&Date.now()-lostT>3500&&(lostT=Date.now()))toast('النت قطع عند التاني، مستنيينه يرجع')
   else if(mode==='host'&&G&&G.ph==='lobby'&&!$('lobby').hidden)lobby()},1000);
 function netFail(e){NET.stop();mode='';G=null;fail(csp?'الأونلاين مش شغال من جوه Claude. ارفع ملف اللعبة على استضافة زي Netlify Drop وافتحها من هناك.':e==='lib'?'ماقدرتش أحمّل مكتبة الاتصال. اتأكد من النت.':'ماقدرتش أوصل لسيرفر الأوض. اتأكد من النت وجرّب تاني.')}
 function fail(t){$('err').textContent=t;$('err').hidden=!t}function busy(b){$('bNew').disabled=$('bJoin').disabled=!!b;$('bNew').textContent=b?'بيوصل...':'اعمل أوضة أونلاين'}
