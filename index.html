@@ -691,20 +691,20 @@ function push(){if(!G)return;onView(view(0));if(mode==='host')NET.pub()}
 setInterval(()=>{if(!G||(mode!=='solo'&&mode!=='host'))return;
   if(mode==='host'&&G.ph!=='lobby'&&!NET.here()){const n=Date.now(),d=n-NET.lt;NET.lt=n;['dl','gdl'].forEach(k=>{if(G[k])G[k]+=d});if(G.pen){G.pen.t0+=d;if(G.pen.r0)G.pen.r0+=d}return}
   NET.lt=Date.now();let c=tick();if(mode==='solo')c=bot()||c;if(c)push()},150);
-/* ---------- online through a public MQTT relay: the host's page is the referee ---------- */
+/* ---------- online: every room runs on all relays at once, so one can fail unnoticed; the host's page is the referee ---------- */
 const CH='ABCDEFGJKLMNPQRSTUVWXYZ23456789',BRK={E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt'};
 const rs=(n,c)=>Array.from({length:n},()=>c[rnd(c.length)]).join('');
 let csp=false;document.addEventListener('securitypolicyviolation',e=>{if(/connect/.test(e.violatedDirective))csp=true});
-const NET={c:null,code:'',id:'',opp:null,seen:0,ack:0,acts:[],n:0,lt:0,ok:false,gen:0,
- stop(){NET.gen++;if(NET.c)try{NET.c.end(true)}catch(e){}NET.c=null;NET.ok=false;NET.opp=null;NET.acts=[];NET.n=0;NET.ack=0},
+const NET={cs:[],s:0,code:'',id:'',opp:null,seen:0,ack:0,acts:[],n:0,lt:0,ok:false,gen:0,
+ stop(){NET.gen++;for(const c of NET.cs)try{c.end(true)}catch(e){}NET.cs=[];NET.ok=false;NET.opp=null;NET.acts=[];NET.n=0;NET.ack=0},
  here(){return NET.opp&&Date.now()-NET.seen<7000},
  lib(){return window.mqtt?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.onload=r;s.onerror=()=>j('lib');document.head.append(s)})},
- async open(b,sub,fn){await NET.lib();const gen=NET.gen;return new Promise((res,rej)=>{const c=window.mqtt.connect(BRK[b],{clientId:'gw'+rs(12,CH),keepalive:20,reconnectPeriod:1500,connectTimeout:7000,clean:true});let d=false;
-   const t=setTimeout(()=>{if(!d){d=true;try{c.end(true)}catch(e){}rej('net')}},8000);
-   c.on('connect',()=>c.subscribe(sub,{qos:0},er=>{if(er||d&&NET.c!==c)return;if(gen!==NET.gen){c.end(true);return}if(!d){d=true;clearTimeout(t);NET.c=c;NET.ok=true;res()}}));
-   c.on('message',(tp,m)=>{if(gen!==NET.gen||m.length>20000)return;try{const o=JSON.parse(new TextDecoder().decode(m));if(o&&typeof o==='object')fn(o)}catch(e){}});c.on('error',()=>{})})},
- tx(s,o){if(NET.c&&NET.c.connected)NET.c.publish(`gwkora1/${NET.code}/${s}`,JSON.stringify(o),{qos:0})},
- pub(){if(mode==='host'){if(NET.opp)NET.tx('h',{to:NET.opp.id,v:G.ph==='lobby'?{ph:'lobby',cfg:G.cfg,me:1,nm:G.nm,mid:G.mid}:view(1),ack:NET.ack});ses.set('gw-host',{code:NET.code,G,opp:NET.opp,ack:NET.ack})}
+ async open(sub,fn){await NET.lib();const gen=NET.gen;return new Promise((res,rej)=>{let d=false;const t=setTimeout(()=>{if(!d){d=true;if(gen===NET.gen)NET.stop();rej('net')}},12000);
+   for(const url of Object.values(BRK)){const c=window.mqtt.connect(url,{clientId:'gw'+rs(12,CH),keepalive:20,reconnectPeriod:2000,connectTimeout:8000,clean:true});NET.cs.push(c);
+    c.on('connect',()=>c.subscribe(sub,{qos:0},er=>{if(er)return;if(gen!==NET.gen){c.end(true);return}if(!d){d=true;clearTimeout(t);NET.ok=true;res()}}));
+    c.on('message',(tp,m)=>{if(gen!==NET.gen||m.length>20000)return;try{const o=JSON.parse(new TextDecoder().decode(m));if(o&&typeof o==='object')fn(o)}catch(e){}});c.on('error',()=>{})}})},
+ tx(s,o){const m=JSON.stringify(o);for(const c of NET.cs)if(c.connected)c.publish(`gwkora1/${NET.code}/${s}`,m,{qos:0})},
+ pub(){if(mode==='host'){NET.s=Math.max(NET.s+1,Date.now());if(NET.opp)NET.tx('h',{to:NET.opp.id,s:NET.s,v:G.ph==='lobby'?{ph:'lobby',cfg:G.cfg,me:1,nm:G.nm,mid:G.mid}:view(1),ack:NET.ack});ses.set('gw-host',{code:NET.code,G,opp:NET.opp,ack:NET.ack})}
   else if(mode==='guest')NET.tx('g',{id:NET.id,nm:me(),a:NET.acts})}};
 const deep=o=>typeof o==='string'?o.replace(/[<>&"'`]/g,''):Array.isArray(o)?o.map(deep):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,deep(v)])):o;
 function hostMsg(m){const id=clean(m.id);if(!id)return;
@@ -714,8 +714,8 @@ function hostMsg(m){const id=clean(m.id);if(!id)return;
   if(NET.opp.id!==id){NET.tx('h',{to:id,full:1});return}
   const was=NET.here(),nm=clean(m.nm)||'صاحبك';NET.seen=Date.now();let ch=!was||G.nm[1]!==nm;G.nm[1]=nm;
   for(const a of Array.isArray(m.a)?m.a.slice(0,20):[])if(a&&a.n>NET.ack){NET.ack=a.n;act(1,a.m);ch=true}if(ch)push()}
-async function host(old){fail('');busy(1);NET.stop();mode='host';V=null;awake();const go=async(b,code)=>{NET.code=code;await NET.open(b,`gwkora1/${code}/g`,hostMsg)};
-  try{if(old)await go(old.code[0]==='H'?'H':'E',old.code);else try{await go('E',rs(1,CH.replace('H',''))+rs(4,CH))}catch(e){if(e==='lib'||csp)throw e;await go('H','H'+rs(4,CH))}
+async function host(old){fail('');busy(1);NET.stop();mode='host';V=null;awake();const go=async code=>{NET.code=code;await NET.open(`gwkora1/${code}/g`,hostMsg)};
+  try{await go(old?old.code:rs(5,CH));
     if(old){NET.lt=Date.now();G=old.G;NET.opp=old.opp;NET.ack=old.ack;const d=Date.now();if(G.dl)G.dl=d+15000}else G={ph:'lobby',cfg:goodCfg(S.cfg),nm:[me(),''],mid:'L',sc:[0,0],en:0};push()}catch(e){netFail(e)}busy(0)}
 let gotHost=0,full=false,lostT=0,wl=null;
 /* keep the phone screen on during a match, and catch up at once when the page comes back */
@@ -723,7 +723,8 @@ async function awake(){try{if(!wl&&navigator.wakeLock&&!document.hidden&&(mode==
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode){awake();NET.pub()}});
 async function join(code,id){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return fail('اكتب كود الأوضة: 5 حروف وأرقام.');
   fail('');busy(1);NET.stop();G=null;V=null;mode='guest';NET.code=code;NET.id=id||rs(12,CH);NET.n=Date.now();gotHost=0;full=false;awake();
-  try{await NET.open(code[0]==='H'?'H':'E',`gwkora1/${code}/h`,m=>{if(m.to!==NET.id)return;if(m.full){full=true;return}gotHost=Date.now();NET.acts=NET.acts.filter(a=>a.n>m.ack);if(m.bye){quit();fail('صاحب الأوضة قفلها.');return}
+  try{NET.s=0;await NET.open(`gwkora1/${code}/h`,m=>{if(m.to!==NET.id)return;if(m.v){if(!(m.s>NET.s))return;NET.s=m.s} // same state arrives once per relay: keep the newest
+      if(m.full){full=true;return}gotHost=Date.now();NET.acts=NET.acts.filter(a=>a.n>m.ack);if(m.bye){quit();fail('صاحب الأوضة قفلها.');return}
       const v=deep(m.v);if(v&&Array.isArray(v.nm)&&v.me===1)try{onView(v)}catch(e){console.error(e)}});
     ses.set('gw-guest',{code,id:NET.id});NET.pub();setTimeout(()=>{if(mode==='guest'&&NET.code===code&&!gotHost){const f=full;quit();fail(f?'الأوضة فيها لاعبين اتنين خلاص.':'مفيش أوضة شغالة بالكود ده. اتأكد من الكود، وإن صاحبك فاتح الصفحة.')}busy(0)},9000)}catch(e){netFail(e);busy(0)}}
 setInterval(()=>{if(mode==='host'||mode==='guest')NET.pub();
@@ -731,7 +732,7 @@ setInterval(()=>{if(mode==='host'||mode==='guest')NET.pub();
   else if(mode==='host'&&G&&G.ph==='lobby'&&!$('lobby').hidden)lobby()},1000);
 function netFail(e){NET.stop();mode='';G=null;fail(csp?'الأونلاين مش شغال من جوه Claude. ارفع ملف اللعبة على استضافة زي Netlify Drop وافتحها من هناك.':e==='lib'?'ماقدرتش أحمّل مكتبة الاتصال. اتأكد من النت.':'ماقدرتش أوصل لسيرفر الأوض. اتأكد من النت وجرّب تاني.')}
 function fail(t){$('err').textContent=t;$('err').hidden=!t}function busy(b){$('bNew').disabled=$('bJoin').disabled=!!b;$('bNew').textContent=b?'بيوصل...':'اعمل أوضة أونلاين'}
-function quit(){if(mode==='guest')NET.tx('g',{id:NET.id,bye:1});if(mode==='host'&&NET.opp)NET.tx('h',{to:NET.opp.id,bye:1});ses.set('gw-host',null);ses.set('gw-guest',null);const g=NET.c;NET.c=null;NET.stop();if(g)setTimeout(()=>g.end(),300);mode='';G=null;V=null;gkey='';busy(0);back();show('home')}
+function quit(){const by=mode==='guest'?['g',{id:NET.id,bye:1}]:mode==='host'&&NET.opp?['h',{to:NET.opp.id,bye:1}]:null,g=NET.cs,tp=`gwkora1/${NET.code}/`,bye=()=>{if(by)for(const c of g)if(c.connected)c.publish(tp+by[0],JSON.stringify(by[1]),{qos:0})};ses.set('gw-host',null);ses.set('gw-guest',null);NET.cs=[];NET.stop();[0,250,600,1000].forEach(t=>setTimeout(bye,t));setTimeout(()=>g.forEach(c=>c.end()),1300);mode='';G=null;V=null;gkey='';busy(0);back();show('home')}
 /* ---------- lobby ---------- */
 const SET=[['turn','وقت الدور',v=>v?v+' ثانية':'من غير وقت'],['round','وقت الجيم',v=>v?v+' دقايق':'مفتوح'],['bo','الماتش',v=>v===1?'جيم واحد':'أحسن من '+v],['size','عدد الكروت',v=>v],['pk','اللاعيبة',v=>({all:'ميكس',now:'نجوم حاليين',leg:'أساطير العالم',egy:'مصر والعرب'})[v]],['lie','الكدب',v=>v?'كدبة لكل واحد':'ممنوع'],['pow','كروت القوة',v=>v?'شغالة':'مقفولة']];
 const setHtml=(c,dis)=>SET.map(([k,l,f])=>`<label>${l}<select id="s-${k}" data-s="${k}" ${dis?'disabled':''}>${CFGOK[k].map(v=>`<option value="${v}" ${c[k]===v?'selected':''}>${f(v)}</option>`).join('')}</select></label>`).join('');
