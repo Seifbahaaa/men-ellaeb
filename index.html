@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>مين اللاعب؟</title>
-<meta name="claude:search" content="A two-player football guessing game in Egyptian Arabic, in the style of Guess Who. Each side has a secret footballer and asks yes or no question cards to flip players off a pitch-green board, with one allowed lie, a VAR check, yellow card and substitution powers, penalty shootouts and a daily puzzle. Play against the computer or online with a room code.">
+<meta name="claude:search" content="A two-player football guessing game in Egyptian Arabic, in the style of Guess Who. Each side has a secret footballer and asks yes or no questions, from cards or typed freely in Arabic, English or Franco, to flip players off a pitch-green board, with one allowed lie, a VAR check, yellow card and substitution powers, penalty shootouts and a daily puzzle. Play against the computer or online with a room code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Lalezar&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ input,select{background:#fff;color:var(--ink);border:2px solid var(--deep);borde
 .game{flex:1;width:100%;max-width:1080px;margin:auto;padding:8px 10px 0;display:flex;flex-direction:column;gap:8px}
 .msg{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;min-height:30px}.msg small{font-size:14px;white-space:nowrap}
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:639px){#play .board .c small{display:none}#play .board .c b{padding:2px 2px 4px}#play .board .c svg.sh{aspect-ratio:60/33}}@media(min-width:640px){.board{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.c b{font-size:15px}}@media(min-width:900px){.board{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.hand{position:sticky;bottom:0;margin:auto -10px 0;background:var(--deep);padding:10px 12px max(10px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:grid;gap:8px}
+#hd,#tw{display:grid;gap:8px}#tw>div{display:flex;gap:8px}#tw input{flex:1}#tw button{flex:none}#tp{font-size:14px;font-weight:700;line-height:1.35}#tp:empty{display:none}#tp.ok{color:var(--y)}.hand{position:sticky;bottom:0;margin:auto -10px 0;background:var(--deep);padding:10px 12px max(10px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:grid;gap:8px}
 .me{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.me .c{width:54px;flex:none}.me .c b,.me .c small,.me .fl{display:none!important}.me>div{flex:1}.pw{display:flex;gap:6px}.pw button{padding:4px 10px;font-size:14px;font-weight:900}
 .qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(min-width:700px){.qs.f{grid-template-columns:repeat(4,1fr)}}.qs button{min-height:52px;line-height:1.25;padding:6px 8px}
 .ask{text-align:center;font-size:20px;font-weight:900}.lieb{background:repeating-linear-gradient(135deg,#e3312d 0 12px,#c92723 12px 24px);color:#fff}
@@ -477,8 +477,131 @@ const CL={R:'ريال مدريد',B:'برشلونة',U:'مانشستر يونا�
 const TT={W:'كأس العالم',C:'دوري أبطال أوروبا',D:'الكرة الدهب',N:'كأس أفريقيا'};
 const P={};const IDS=RAW.split('\n').map(r=>{const a=r.split('|');P[a[0]]={id:a[0],n:a[1],nat:a[2],pos:a[3],y:+a[4],ft:a[5],no:a[6],pk:a[7],lg:a[8],cl:a[9],tt:a[10],c:NAT[a[2]][1]};return a[0]});
 const ARABS='EGY KSA MAR ALG TUN IRQ UAE QAT';
+/* ---------- more clubs (typed questions only) ---------- */
+const CL2={j:'يوفنتوس',b:'بايرن ميونخ',i:'إنتر ميلان',r:'أرسنال',c:'مانشستر سيتي',d:'بوروسيا دورتموند',a:'أتلتيكو مدريد',n:'نابولي',o:'روما',t:'توتنهام',x:'أياكس'};
+const CLR={
+j:'cris buffon zidane pirlo henry vidal tevez higuain vieira thuram dtrezeguet platini evra pogba delpiero baggio cannavaro inzaghi vieri zoff prossi chiellini bonucci khedira davids nedved mandzukic pjanic dimaria dybala zlatan anelka mlaudrup benatia toni',
+b:'neuer kane lewa mane davies kimmich gnabry musiala tmuller alaba olise perisic james robben ribery kroos lizarazu lucio vidal xabi beckenbauer gmuller matthaus klinsmann klose ballack kahn lahm schweini podolski hummels gotze rummenigge toni makaay mandzukic shaqiri reina daei benatia',
+i:'lautaro barella calhanoglu perisic hakimi lukaku alexis dzeko eriksen vidal zlatan r9 rcarlos figo crespo veron cambiasso zanetti passarella adriano vieira etoo sneijder lucio pirlo seedorf davids bergkamp matthaus klinsmann rummenigge baggio cannavaro vieri balotelli bonucci materazzi forlan zamorano muntari rkeane sukur handanovic podolski shaqiri batistuta kanu godin taremi karagounis',
+r:'saka rice odegaard saliba havertz gyokeres jorginho dibu sterling alexis auba ozil cech henry pires vieira anelka bergkamp overmars ljungberg lehmann seaman rvp fabregas giroud adebayor gervinho kanu acole suker rosicky podolski arshavin gnabry elneny chamakh',
+c:'haaland kdb foden rodri bernardo rdias gundogan ederson donna mahrez sterling jalvarez aguero tevez yaya kompany dsilva hart balotelli dzeko adebayor vieira lampard anelka schmeichel seaman weah marmoush otamendi ferran trabelsi',
+d:'haaland jude dembele hakimi lewa auba reus hummels gotze kagawa pulisic gundogan zidan rosicky lehmann perisic isak',
+a:'griez jalvarez suarez torres aguero forlan falcao godin oblak villa courtois rodri mandzukic vieri',
+n:'maradona koulibaly osimhen kvara cavani higuain hamsik cannavaro reina jorginho kdb lukaku zola zoff',
+o:'totti derossi cafu batistuta alisson salah dzeko pjanic lukaku dybala rudiger benatia nakata hummels toni pep adriano gervinho acole marq',
+t:'son kane modric bale eriksen berbatov rkeane lineker gazza klinsmann lloris crouch davids kanoute perisic adebayor naybet',
+x:'cruyff basten rijkaard bergkamp seedorf davids kluivert overmars sneijder zlatan suarez kanu ziyech fdejong eriksen rkoeman mlaudrup trabelsi henderson'};
+for(const k in CLR)for(const id of CLR[k].split(' '))P[id].cl+=k;
+Object.assign(CL,CL2);[NAT,CONT,POS,LG,CL,TT].forEach(o=>Object.setPrototypeOf(o,null));
+/* ---------- typed questions: text -> spec such as "nat:EGY,MAR;ft:L" -> [label, test] ----------
+ a spec is up to 2 conditions joined by ; (and) or | (or), each optionally starting with ! (not) */
+const letter=s=>s.replace(/[أإآ]/g,'ا');
+const FLD={
+ nat:[v=>v in NAT,v=>NAT[v][0],l=>`منتخبه ${l}`,(p,v)=>p.nat===v],
+ co:[v=>v in CONT,v=>CONT[v],l=>`منتخبه من ${l}`,(p,v)=>p.c===v],
+ arab:[v=>v==='1',()=>'',()=>'لاعب عربي',p=>ARABS.includes(p.nat)],
+ pos:[v=>v in POS,v=>({GK:'حارس مرمى',DF:'مدافع',MF:'لاعب وسط',FW:'مهاجم أو جناح'})[v],l=>l,(p,v)=>p.pos===v],
+ ft:[v=>v==='L'||v==='R',v=>v==='L'?'أشول':'بيلعب باليمين',l=>l,(p,v)=>p.ft===v],
+ lg:[v=>v in LG||v==='X',v=>v==='X'?'دوري أوروبي كبير':'الدوري '+LG[v],l=>`لعب في ${l}`,(p,v)=>v==='X'?/[PLSBF]/.test(p.lg):p.lg.includes(v)],
+ cl:[v=>v in CL,v=>CL[v],l=>`لعب في ${l}`,(p,v)=>p.cl.includes(v)],
+ tt:[v=>v in TT,v=>TT[v],l=>`كسب ${l}`,(p,v)=>p.tt.includes(v)],
+ yl:[v=>/^(19|20)\d\d$/.test(v),v=>v,l=>`مواليد قبل ${l}`,(p,v)=>p.y<+v],
+ yg:[v=>/^(19|20)\d\d$/.test(v),v=>v,l=>`مواليد ${l} أو بعدها`,(p,v)=>p.y>=+v],
+ yr:[v=>/^(19|20)\d\d-(19|20)\d\d$/.test(v),v=>{const[a,b]=v.split('-');return a===b?a:`من ${a} لـ ${b}`},l=>`مواليد ${l}`,(p,v)=>{const[a,b]=v.split('-');return p.y>=+a&&p.y<=+b}],
+ no:[v=>/^\d{1,2}$/.test(v),v=>v,l=>`مشهور بالقميص رقم ${l}`,(p,v)=>p.no===v],
+ has:[v=>/^[ء-ي]$/.test(v),v=>v,l=>`اسمه فيه حرف ${l}`,(p,v)=>letter(p.n).includes(v)],
+ st:[v=>/^[ء-ي]$/.test(v),v=>v,l=>`اسمه بيبدأ بحرف ${l}`,(p,v)=>letter(p.n)[0]===v],
+ en:[v=>/^[ء-ي]$/.test(v),v=>v,l=>`اسمه آخره حرف ${l}`,(p,v)=>letter(p.n).slice(-1)===v]};
+const NO=[['منتخبه','منتخبه مش'],['لعب في','مالعبش في'],['كسب','ماكسبش'],['اسمه فيه','اسمه مافيهوش'],['اسمه بيبدأ','اسمه مابيبدأش'],['مواليد','مش مواليد']];
+const specs=Object.create(null);
+function spec(k){
+  if(typeof k!=='string'||k.length>60)return;if(k in specs)return specs[k];
+  const or=k.includes('|');if(or&&k.includes(';'))return;let n=0;const A=[];
+  for(const part of k.split(or?'|':';')){const m=/^(!?)([a-z]{2,4}):(.+)$/.exec(part);if(!m||!Object.prototype.hasOwnProperty.call(FLD,m[2]))return;
+    const f=FLD[m[2]],vs=m[3].split(',');n+=vs.length;if(n>2||!vs.every(f[0]))return;
+    const lb=f[2](vs.map(f[1]).join(' أو '));A.push([m[1]?(NO.find(([a])=>lb.startsWith(a))||['','مش ']).reduce((a,b)=>b+lb.slice(a.length)):lb,p=>vs.some(v=>f[3](p,v))!==!!m[1]])}
+  return specs[k]=[A.map(a=>a[0]).join(or?' أو ':'، و')+'؟',p=>or?A.some(a=>a[1](p)):A.every(a=>a[1](p))]}
+/* words */
+const NW={EGY:'مصر,مصري,egypt,egyptian,masr,masry,masri',ARG:'ارجنتين,ارجنتيني,argentina,argentinian,argentine,argentiny,argantiny',POR:'برتغال,برتغالي,portugal,portuguese,bortoghaly,portoghaly,bortghaly',FRA:'فرنسا,فرنساوي,فرنسي,france,french,faransa,faransawy,frnsawy,fransawy',NOR:'نرويج,نرويجي,norway,norwegian',BRA:'برازيل,برازيلي,brazil,brazilian,barazily,brazily',ENG:'انجلترا,انجليزي,انكليزي,england,english,englizy,engelizy,ingilizy,engltra',BEL:'بلجيكا,بلجيكي,belgium,belgian,beljiky',CRO:'كرواتيا,كرواتي,croatia,croatian,krowaty',ESP:'اسبانيا,اسباني,اسبانيه,spain,spanish,spaniard,espania,espany,asbany,spany',NED:'هولندا,هولندي,netherlands,holland,dutch,holandy',GER:'المانيا,الماني,germany,german,almany,almania,alemany',MAR:'مغرب,مغربي,morocco,moroccan,maghreb,maghreby,maghrabi',SEN:'سنغال,سنغالي,senegal,senegalese',ITA:'ايطاليا,ايطالي,طلياني,italy,italian,italya,etaly,talyany,italiano',KOR:'كوريا الجنوبيه,كوريا,كوري,korea,south korea,korean,koory',ALG:'جزائر,جزاير,جزائري,جزايري,algeria,algerian,gazayer,gazayry',URU:'اوروجواي,اورجواي,اوروجوياني,اورجوياني,اوروجواياني,uruguay,uruguayan',SWE:'سويد,سويدي,sweden,swedish,swede',CIV:'كوت ديفوار,ساحل العاج,ايفواري,عاجي,ivory coast,ivorian',CMR:'كاميرون,كاميروني,cameroon,cameroonian',POL:'بولندا,بولندي,poland,polish',GEO:'جورجيا,جورجي,georgia,georgian',NGA:'نيجيريا,نيجيري,nigeria,nigerian',GHA:'غانا,غاني,ghana,ghanaian',GAB:'جابون,جابوني,gabon',LBR:'ليبيريا,ليبيري,liberia,liberian',TOG:'توجو,توجولي,togo',MLI:'مالي,mali,malian',TUN:'تونس,تونسي,tunisia,tunisian,tunis,tounsy,tunsy',JPN:'يابان,ياباني,japan,japanese,yabany',IRN:'ايران,ايراني,iran,iranian',IRQ:'عراق,عراقي,iraq,iraqi,3iraqy',UAE:'امارات,اماراتي,uae,emirati',QAT:'قطر,قطري,qatar,qatari',USA:'امريكا,امريكي,امريكاني,usa,american,america,amriky',CAN:'كندا,كندي,canada,canadian',MEX:'مكسيك,مكسيكي,mexico,mexican',CRC:'كوستاريكا,كوستاريكي,costa rica',COL:'كولومبيا,كولومبي,colombia,colombian',CHI:'تشيلي,شيلي,chile,chilean',PAR:'باراجواي,paraguay',SCO:'اسكتلندا,اسكتلندي,scotland,scottish',WAL:'ويلز,ويلزي,wales,welsh',IRL:'ايرلندا,ايرلندي,ireland,irish',NIR:'ايرلندا الشماليه,ايرلندي شمالي,northern ireland,northern irish',SVN:'سلوفينيا,سلوفيني,slovenia',SVK:'سلوفاكيا,سلوفاكي,slovakia',DEN:'دنمارك,دنماركي,denmark,danish',AUT:'نمسا,نمساوي,austria,austrian',TUR:'تركيا,تركي,turkey,turkish,turky',BIH:'بوسنه,بوسني,bosnia,bosnian',UKR:'اوكرانيا,اوكراني,ukraine,ukrainian',RUS:'روسيا,روسي,russia,russian',CZE:'تشيك,تشيكي,czech',BUL:'بلغاريا,بلغاري,bulgaria,bulgarian',ROU:'رومانيا,روماني,romania,romanian',HUN:'مجر,مجري,hungary,hungarian',SRB:'صربيا,صربي,serbia,serbian',SUI:'سويسرا,سويسري,switzerland,swiss',GRE:'يونان,يوناني,greece,greek',KSA:'سعوديه,سعودي,saudi,saudi arabia,so3ody,saudia,se3ody'};
+const LGN={ENG:'P',ESP:'L',ITA:'S',GER:'B',FRA:'F',KSA:'K',EGY:'E'};
+const AW={
+ 'lg:P':'بريميرليج,بريمير ليج,بريمرليج,بريمير,premier league,premier,epl,premierleague',
+ 'lg:L':'ليجا,لاليجا,لا ليجا,la liga,laliga,liga','lg:S':'كالتشيو,سيريا,سيري,serie a,seria a,calcio','lg:B':'بوندزليجا,بوندسليجا,bundesliga','lg:F':'ليج وان,ليج 1,ligue 1,ligue one','lg:K':'دوري روشن,روشن,roshn',
+ 'cl:R':'ريال مدريد,ريال,real madrid,real,madrid,مدريد,ملكي','cl:B':'برشلونه,برسا,برشا,بارسا,بارسلونا,barcelona,barca,barsa,barshelona,bershelona','cl:U':'مانشستر يونايتد,مان يونايتد,يونايتد,manchester united,man united,man utd,united','cl:M':'ميلان,اي سي ميلان,ac milan,milan','cl:G':'باريس سان جيرمان,سان جيرمان,باريس,psg,paris,paris saint germain','cl:V':'ليفربول,liverpool','cl:C':'تشيلسي,شيلسي,تشلسي,شلسي,chelsea,chelsy','cl:A':'اهلي,اهلي مصري,ahly,al ahly,ahli,elahly','cl:Z':'زمالك,zamalek,elzamalek',
+ 'cl:j':'يوفنتوس,يوفي,جوفنتوس,juventus,juve','cl:b':'بايرن ميونخ,بايرن ميونيخ,بايرن,bayern munich,bayern','cl:i':'انتر ميلان,انتر,انترميلان,inter milan,inter','cl:r':'ارسنال,ارسينال,arsenal','cl:c':'مانشستر سيتي,مان سيتي,سيتي,manchester city,man city,city','cl:d':'بوروسيا دورتموند,دورتموند,borussia dortmund,dortmund','cl:a':'اتلتيكو مدريد,اتليتكو مدريد,اتلتيكو,اتليتيكو,اتليتيكو مدريد,atletico madrid,atletico','cl:n':'نابولي,napoli','cl:o':'روما,roma','cl:t':'توتنهام,سبيرز,tottenham,spurs','cl:x':'اياكس,ajax',
+ 'tt:W':'كاس العالم,كاس عالم,مونديال,world cup,worldcup,kas el3alam,kas 3alam,kas el 3alam,mondial','tt:C':'دوري ابطال اوروبا,دوري الابطال,دوري ابطال,ابطال اوروبا,تشامبيونز ليج,تشامبيونز,شامبيونز,شامبيونز ليج,تشامبيونزليج,champions league,champions,ucl,dawry abtal,dawry el abtal,abtal oroba','tt:D':'كره ذهبيه,كره دهب,كره ذهب,كره دهبيه,كوره دهب,كوره ذهبيه,كوره دهبيه,بالون دور,بالوندور,ballon dor,ballon d or,golden ball,kora dahab,kora el dahab,balon dor','tt:N':'كاس افريقيا,كاس امم افريقيا,كاس الامم الافريقيه,كاس الامم,امم افريقيا,afcon,africa cup,african cup,kas afrekia,kas africa',
+ 'co:EU':'اوروبا,اوروبي,اوربا,اوربي,europe,european,oroby,oroba,orobby','co:SA':'جنوب امريكا,امريكا الجنوبيه,امريكا اللاتينيه,امريكي جنوبي,لاتيني,south america,south american,latin','co:AF':'افريقيا,افريقي,africa,african,afrikia,afriky,afreky','co:AS':'اسيا,اسيوي,asia,asian,asyawy','co:NA':'شمال امريكا,امريكا الشماليه,north america,north american',
+ 'arab:1':'عربي,عرب,عربيه,arab,arabic,arabian,3araby,araby',
+ 'pos:GK':'حارس مرمي,حارس,جون,جول كيبر,جولكيبر,goalkeeper,goal keeper,keeper,gk,7ares,7aris,haris,hares,7ares marma','pos:DF':'مدافع,دفاع,بيدافع,ظهير,باك,سنتر باك,ليبرو,defender,defence,defense,defensive,center back,fullback,modafe3,defa3,modafi3','pos:MF':'لاعب وسط,خط وسط,وسط ملعب,نص ملعب,وسط,نص,ارتكاز,صانع العاب,صانع لعب,بلايميكر,midfielder,midfield,wast,west,wasat,playmaker','pos:FW':'مهاجم,هجوم,راس حربه,راس الحربه,جناح,وينج,وينجر,ستريكر,سترايكر,forward,striker,winger,attacker,attack,mohagem,mohajem,hogom,gena7',
+ 'ft:L':'اشول,شمال,شمالي,يسار,يسراوي,اعسر,يسري,left,left footed,lefty,left foot,ashwal,shemal,shmal','ft:R':'يمين,ايمن,يمني,right,right footed,right foot,yemeen,yemin'};
+/* asked often, but not in our data */
+const NOPE=[['طول طويل قصير طوله سم وزن وزنه تخين رفيع height tall short tawel','الطول والوزن'],['معتزل اعتزل معتزلش حالي حاليا لسه نشط دلوقتي retired active mo3tazel still current currently now','اعتزل ولا لسه بيلعب'],['شعره شعر اصلع دقن دقنه لونه اسمر ابيض اشقر وسيم حلو bald hair beard black white','الشكل'],['متجوز مراته اولاد ولاد married','حياته الشخصية'],['هداف هدافين جول جوال اهداف جاب سجل goals scorer scored top goal hadaf','الأهداف'],['كابتن قائد كابتنه captain','الكابتن'],['مدرب بيدرب درب coach manager modareb','التدريب'],['يورو كوبا يوروبا euro copa europa','اليورو والكوبا والدوري الأوروبي'],['اسكندنافي خليجي خليج scandinavian gulf','المنطقة دي'],
+ ['نصر هلال اتحاد شباب اسماعيلي بيراميدز اتفاق ميامي بنفيكا بورتو سبورتنج اشبيليه فالنسيا فياريال بيلباو لاتسيو فيورنتينا بارما موناكو ليون مارسيليا ليل ليفركوزن لايبزج شالكه فرانكفورت ايفرتون نيوكاسل استون فيلا ليستر وستهام فناربخشه جلطه سراي بسكتاش سانتوس بوكا ريفر nassr hilal ittihad miami benfica porto sporting sevilla valencia villarreal lazio fiorentina monaco lyon marseille leverkusen leipzig schalke everton newcastle villa leicester fenerbahce galatasaray santos boca river ismaily pyramids','النادي ده']];
+const LT=Object.create(null);'ا:الف,ب:باء با,ت:تاء تا,ث:ثاء ثا,ج:جيم,ح:حاء حا,خ:خاء خا,د:دال,ذ:ذال,ر:راء را,ز:زين زاي زاء,س:سين,ش:شين,ص:صاد,ض:ضاد,ط:طاء طا,ظ:ظاء ظا,ع:عين,غ:غين,ف:فاء فا,ق:قاف,ك:كاف,ل:لام,م:ميم,ن:نون,ه:هاء ها,و:واو,ي:ياء يا'.split(',').forEach(x=>{const[c,n]=x.split(':');n.split(' ').forEach(w=>LT[w]=c);LT[c]=c});
+const STOP=new Set(('هو هي هل لعيب عالم جنسيه ده دي دا اللي لاعب لاعبك لاعيبه بتاعك سري كان كانت في ف من عن علي الي ل ب ال لي ليه له عند عنده معاه مع قبل كده كدا مره مرات ابدا اصلا يعني طب طيب اي اه يا صاحبي حد زي خالص خلاص بالظبط اكيد فعلا منتخب منتخبه جنسيته جنسيه جنسيتو بلده بلد بلاده اصله اصل دوله قاره قارته من نادي فريق فرقه نوادي انديه دوري دوريات دوريه لعب لعبت لعبلو بيلعب يلعب لعبه احترف محترف بيحترف اتولد مولود مواليد ميلاده تاريخ سنه سنين عام عمره عمرو سنه رقم رقمه نمره قميص قميصه تيشيرت لابس بيلبس لبس مشهور اسمه اسم فيه فيها حرف رجله برجله رجل قدمه قدم بيشوط مركزه مركز خط كسب كسبت خد اخد خدت واخد فاز فايز شال شايل حقق حاصل بطل بطوله لقب جايزه جايب جاب احسن ناحيه مكان موجود يكون ممكن اسال سؤال قوي كبير كبيره و '+
+ 'is he a an the player was were does did do has have had his him ever in of for from play plays played playing name number shirt born year years old with at to on won win wins winner footed foot nationality national team club league country letter it wearing wears s as '+
+ 'howa hoa huwa hwa howwa el al l il fe fi f fel fl men mn mein min la3eb la3b la3ib le3eb le3b l3b l3eb la3ab la3ebt byl3b byel3ab bel3ab byl3ab kan 3ando 3ndo ma3ah nady nadi dawry dawri eldawry eldawri montakhab montakhabo gensyto mawaleed mwaleed etwald ra2m rakam ra2mo esmo ismo feh fih harf 7arf keda kda abl marra kesb kasab keseb faz khad 5ad 5d shal beta3 ta3 w we wa').split(' '));
+const PLAY=/^(ب?ي?لعب(ت|ش|ها)?|م(ا)?لعبش|احترف(ش)?|محترف|بيحترف|play(s|ed|ing)?|l[ae]?3[aei]?b(sh)?|byl3b|byel3ab|bel3ab|byl3ab)$/,WIN=/^(كسب(ت|ش)?|مكسبش|(ا|و)?خد(ت|ش)?|واخد|مخدش|فاز(ش)?|فايز|شال(ش)?|شايل|حقق|حاصل|معاه|بطل|won|win(s|ner)?|kesb|kasab|keseb|faz|khad|5a?d|shal)$/,NEG=/^(مش|مو|ليس|غير|لم|ما|م(ا)?(لعب|كسب|خد|اخد|فاز|شال|احترف)ش|not|never|isnt|didnt|doesnt|hasnt|mesh|msh|mish|ma|mal3bsh|mal3ebsh)$/;
+const DEC={__proto__:null,سبعينات:1970,سبعينيات:1970,ثمانينات:1980,تمانينات:1980,ثمانينيات:1980,تمنينات:1980,تسعينات:1990,تسعينيات:1990,ستينات:1960,ستينيات:1960,الفينات:2000,الفينيات:2000,الفيه:2000,'70s':1970,'80s':1980,'90s':1990,'60s':1960,'2000s':2000};
+const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/چ/g,'ج').replace(/گ/g,'ج').replace(/ڤ/g,'ف').replace(/غوا/g,'جوا').replace(/['’`]/g,'').replace(/[^a-z0-9ء-ي]+/g,' ').replace(/([ء-ي])(\d)/g,'$1 $2').replace(/(\d)([ء-ي])/g,'$1 $2').trim();
+const IDX=(()=>{const L=[];const add=(ph,o)=>L.push({w:norm(ph).split(' ').map(x=>x.replace(/^ال(?!ماني|بان)(?=...)/,'')),...o});
+  for(const n in NW)NW[n].split(',').forEach(a=>add(a,{nat:n}));for(const k in AW)AW[k].split(',').forEach(a=>add(a,{at:k}));
+  NOPE.forEach(([w,m])=>w.split(' ').forEach(x=>add(x,{no:m})));add('دوري ابطال افريقيا',{no:'دوري أبطال أفريقيا'});add('كاس العالم للانديه',{no:'كأس العالم للأندية'});add('انتر ميامي',{no:'النادي ده'});add('inter miami',{no:'النادي ده'});add('اهلي سعودي',{no:'النادي ده'});add('اهلي جده',{no:'النادي ده'});add('شمال افريقيا',{no:'المنطقة دي'});add('جنوب افريقيا',{no:'المنتخب ده'});add('بطل كوره',{no:'اعتزل ولا لسه بيلعب'});add('استون فيلا',{no:'النادي ده'});add('دوري اوروبي',{no:'اليورو والكوبا والدوري الأوروبي'});add('البانيا',{no:'المنتخب ده'});add('الباني',{no:'المنتخب ده'});add('قبل كده',{skip:1});add('abl keda',{skip:1});add('عمره ما',{neg:1});add('عمرو ما',{neg:1});add('حارس مرماه',{at:'pos:GK'});
+  return L.sort((a,b)=>b.w.length-a.w.length)})();
+const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x.length>1&&x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))};
+const vars=t=>{const o=[t];if(/[ء-ي]/.test(t)){const m=/^(?:و?(?:بال|فال|كال|لل|ال)|و|ف|ب|ل)(?=...)/.exec(t);if(m)o.push(t.slice(m[0].length));const n=/^(?:و?(?:بال|فال|لل|ال)|و)(?=...)/.exec(t);if(n&&n[0]!==(m&&m[0]))o.push(t.slice(n[0].length))}
+  else{const m=/^(?:el|al|il|bel|fel|lel)(?=....)/.exec(t);if(m)o.push(t.slice(m[0].length))}return o};
+/* returns {q} or {e: what to tell the player} */
+function understand(text){
+  let s=' '+norm(text)+' ';if(s.trim().length<2)return{e:''};
+  'واحد اتنين تلاته اربعه خمسه سته سبعه تمنيه تسعه عشره حداشر'.split(' ').forEach((w,k)=>{s=s.replace(new RegExp('( (?:رقم|رقمه|نمره|قميص|قميصه) (?:رقم )?)'+w+' '),(_,a)=>a+(k+1)+' ')});
+  const at=[],put=a=>` @${at.push(a)-1} `,Y='((?:19|20)\\d\\d)',yr=new Date().getFullYear(),re=(p,f)=>{s=s.replace(new RegExp(p,'g'),f)};
+  const pre='(?:سنه |عام |ال ?|year )?';
+  re(` (?:بين|من|between|from|men|mn) ${pre}${Y} (?:و ?|ل ?|لحد |الي |and |to |le |we )${pre}${Y} `,(_,a,b)=>put('yr:'+[a,b].sort().join('-')));
+  re(` (?:من )?${Y} (?:او |و ?|or |and )(?:بعد\\S*|طالع|فوق|later|after) `,(_,a)=>put('yg:'+a));
+  re(` (?:قبل|اكبر من|اقدم من|before|older than|abl) ${pre}${Y} `,(_,a)=>put('yl:'+a));
+  re(` (?:بعد|اصغر من|احدث من|after|younger than|ba3d) ${pre}${Y} `,(_,a)=>put('yg:'+(+a+1)));
+  re(` (?:مواليد|mawaleed|mwaleed) ${pre}(\\d\\d) `,(_,a)=>{const y=+a>30?1900+ +a:2000+ +a;return put(`yr:${y}-${y}`)});
+  re(` ${Y} `,(_,a)=>put(`yr:${a}-${a}`));
+  re(` (?:اكبر من|فوق|عدي|معدي|over|older than|akbar men) (?:ال ?)?(\\d\\d) (?:سنه |عام |years |sana )?(?:old )?`,(_,a)=>put('yl:'+(yr-a)));
+  re(` (?:اصغر من|تحت|اقل من|under|younger than|asghar men) (?:ال ?)?(\\d\\d) (?:سنه |عام |years |sana )?(?:old )?`,(_,a)=>put('yg:'+(yr-a)));
+  re(` (?:رقم|رقمه|نمره|قميص|قميصه|تيشيرت|بيلبس|لابس|number|shirt|ra2m|ra2mo|rakam) (?:رقم |number |ra2m )?(\\d{1,2}) `,(_,a)=>put('no:'+ +a));
+  let tk=s.trim().split(/\s+/);
+  tk=tk.map(t=>{const v=vars(t).find(x=>x in DEC);return v?'@'+(at.push(`yr:${DEC[v]}-${DEC[v]+9}`)-1):t});
+  /* letters in the name */
+  if(tk.some(t=>/^(حرف|بحرف|الحرف|اسمه|اسم|الاسم|بيبدا|يبدا|بينتهي|ينتهي|اوله|اخره)$/.test(t))){
+    const h=tk.findIndex(t=>/^ب?حرف$/.test(t)),L=t=>{for(const x of[t,t.replace(/^(بال|ال|ب|لل)(?=.)/,'')])if(x in LT)return LT[x]};
+    let k=h>=0&&h+1<tk.length&&L(tk[h+1])?h+1:-1;if(k<0)k=tk.findIndex((t,i)=>i>0&&L(t)&&(t.length>1||i===tk.length-1)&&!(t in{ب:1,في:1,ال:1,يا:1,ها:1}));
+    if(k>=0){const c=L(tk[k]),j=tk.join(' ');const f=/بيبدا|يبدا|اول/.test(j)?'st':/بينتهي|ينتهي|اخر|بيخلص/.test(j)?'en':'has';tk[k]='@'+(at.push(f+':'+c)-1);tk=tk.filter(t=>!/^(بيبدا|يبدا|بينتهي|ينتهي|بيخلص|اول|اوله|اخر|اخره|حرف|بحرف)$/.test(t))}}
+  const A=[],bad=[];let neg=false,op=null,pneg=false,i=0,lgEnd=-9;const has=r=>tk.some(t=>vars(t).some(x=>r.test(x)));
+  const push=(q)=>{A.push({q,neg,op});pneg=neg;neg=false;op=null};
+  while(i<tk.length){const t=tk[i];
+    if(t[0]==='@'){push(at[+t.slice(1)]);i++;continue}
+    let hit=null;for(const fuzzy of[false,true]){if(fuzzy&&(STOP.has(t)||NEG.test(t)||PLAY.test(t)||WIN.test(t)||/^(او|ولا|or|aw|wala)$/.test(t)))break;
+      hit=IDX.find(o=>o.w.every((w,k)=>{const x=tk[i+k];return x&&vars(x).some(v=>v===w||(fuzzy&&w.length>4&&v.length>3&&v[0]===w[0]&&lev1(v,w)))}));if(hit)break}
+    if(hit&&!(hit.w.length===1&&STOP.has(t)&&!hit.no)){const n=hit.w.length,b1=tk[i-1]||'',b2=tk[i-2]||'',nx=tk[i+n]||'';
+      const inn=/^(في|ف|in|fe|fi|f|fel|fl)$/.test(b1)||/^(ف|fel)/.test(t),verb=tk.slice(Math.max(0,i-4),i).some(x=>PLAY.test(x)),club=[b1,b2].some(x=>/^(ال|بال|لل)?(نادي|فريق|انديه|دوري)$|^(club|team|league|(el)?dawr[yi]|nad[yi])$/.test(x))||/^(league|club|liga)$/.test(nx),team=[b1,b2].some(x=>/منتخب|montakhab|national/.test(x));
+      if(hit.neg)neg=true;else if(hit.skip);
+      else if(hit.no)return{e:`"${hit.no}" مش متسجل عندي، اسأل حاجة تانية`};
+      else if(hit.nat){if(!team&&(club||(inn&&verb)||(lgEnd===i&&/^و/.test(t))||(lgEnd===i-1&&/^(و|او|ولا|or|and|aw|w|wala)$/.test(b1)))){if(!LGN[hit.nat])return{e:'الدوري ده مش متسجل عندي. عندي الإنجليزي والإسباني والإيطالي والألماني والفرنسي والسعودي والمصري'};push('lg:'+LGN[hit.nat]);lgEnd=i+n}else push('nat:'+hit.nat)}
+      else if(/^co:/.test(hit.at)&&!team&&(club||(inn&&verb))){if(hit.at!=='co:EU')return{e:'معرفش مين لعب في القارة دي. اسأل: منتخبه من القارة دي؟'};push('lg:X')}
+      else push(hit.at);
+      i+=n;continue}
+    if(/^(او|or|aw)$/.test(t))op='|';else if(/^(ولا|wala)$/.test(t)){if(pneg)neg=true;else op='|'}else if(NEG.test(t))neg=true;
+    else if(!STOP.has(t)&&!vars(t).some(x=>STOP.has(x))&&!PLAY.test(t)&&!WIN.test(t))bad.push(t);i++}
+  if(bad.length){const b=bad.join(' ');if(!has(PLAY)){const id=IDS.find(x=>norm(P[x].n)===b||(b.length>3&&norm(P[x].n).split(' ').includes(b)));if(id)return{e:`لو ده تخمينك، دوس على كارت ${P[id].n}`}}
+    return{e:A.length?`مافهمتش "${b.slice(0,24)}"، اكتبها بطريقة تانية`:''||`مافهمتش السؤال. اسأل عن بلده، مركزه، ناديه، الدوري، بطولة، سنة ميلاده أو اسمه`}}
+  if(!A.length)return{e:'مافهمتش السؤال. اسأل عن بلده، مركزه، ناديه، الدوري، بطولة، سنة ميلاده أو اسمه'};
+  const tt=A.some(a=>/^tt:/.test(a.q));if(tt&&has(PLAY)&&!has(WIN))return{e:'عندي مين كسب البطولة، مش مين لعب فيها. اسأل: كسب...؟'};
+  if(!tt&&has(WIN)&&!has(/^(معاه|بطل)$/)&&A.some(a=>/^(lg|cl|nat):/.test(a.q)))return{e:'البطولة دي مش متسجلة. عندي كاس العالم ودوري أبطال أوروبا والكرة الدهب وكاس أفريقيا'};
+  if(A.some(a=>/^pos:(FW|DF)/.test(a.q))&&A.some(a=>/^ft:/.test(a.q))&&!has(/اشول|رجل|foot/))return{e:'عندي المركز بس: حارس، دفاع، وسط، هجوم. من غير يمين وشمال'};
+  const U=[];for(const a of A)if(!U.some(u=>u.q===a.q&&u.neg===a.neg))U.push(a);
+  if(U.length>2)return{e:'كتير أوي! آخرك حاجتين في السؤال الواحد'};
+  let q;const f=a=>(a.neg?'!':'')+a.q;if(U.length===1)q=f(U[0]);
+  else{const[a,b]=U,fa=a.q.split(':'),fb=b.q.split(':'),or=b.op==='|';if(fa[0]===fb[0]&&a.neg===b.neg&&(or!==a.neg||or))q=(a.neg?'!':'')+fa[0]+':'+fa[1]+','+fb[1];else q=f(a)+(or?'|':';')+f(b)}
+  return spec(q)?{q}:{e:'مافهمتش السؤال، اكتبه بطريقة تانية'}}
 /* ---------- questions the game answers by itself ---------- */
-const Q={
+const Q0={
  gk:['حارس مرمى؟',p=>p.pos==='GK'],df:['مدافع؟',p=>p.pos==='DF'],mf:['لاعب وسط؟',p=>p.pos==='MF'],fw:['مهاجم أو جناح؟',p=>p.pos==='FW'],
  eu:['منتخبه أوروبي؟',p=>p.c==='EU'],sa:['من أمريكا الجنوبية؟',p=>p.c==='SA'],af:['منتخبه أفريقي؟',p=>p.c==='AF'],arab:['لاعب عربي؟',p=>ARABS.includes(p.nat)],egy:['مصري؟',p=>p.nat==='EGY'],bra:['برازيلي؟',p=>p.nat==='BRA'],esp:['إسباني؟',p=>p.nat==='ESP'],fra:['فرنساوي؟',p=>p.nat==='FRA'],asia:['منتخبه آسيوي؟',p=>p.c==='AS'],arg:['أرجنتيني؟',p=>p.nat==='ARG'],ita:['إيطالي؟',p=>p.nat==='ITA'],ger:['ألماني؟',p=>p.nat==='GER'],eng:['إنجليزي؟',p=>p.nat==='ENG'],ned:['هولندي؟',p=>p.nat==='NED'],por:['برتغالي؟',p=>p.nat==='POR'],
  left:['أشول؟',p=>p.ft==='L'],
@@ -487,12 +610,14 @@ const Q={
  tw:['كسب كأس العالم؟',p=>p.tt.includes('W')],tc:['كسب دوري أبطال أوروبا؟',p=>p.tt.includes('C')],td:['خد الكرة الدهب؟',p=>p.tt.includes('D')],tn:['كسب كأس أفريقيا؟',p=>p.tt.includes('N')],
  y70:['مواليد قبل 1970؟',p=>p.y<1970],y75:['مواليد 1975 أو بعدها؟',p=>p.y>=1975],y80:['مواليد قبل 1980؟',p=>p.y<1980],y85:['مواليد 1985 أو بعدها؟',p=>p.y>=1985],y90:['مواليد 1990 أو بعدها؟',p=>p.y>=1990],
  rr:['اسمه فيه حرف الراء؟',p=>p.n.includes('ر')],mm:['اسمه فيه حرف الميم؟',p=>p.n.includes('م')],nn:['اسمه فيه حرف النون؟',p=>p.n.includes('ن')],ss:['اسمه فيه حرف السين؟',p=>p.n.includes('س')],lm:['اسمه فيه حرف اللام؟',p=>p.n.includes('ل')],yy:['اسمه فيه حرف الياء؟',p=>p.n.includes('ي')],n10:['مشهور بالقميص رقم 10؟',p=>p.no==='10']};
+/* Q[id] is a dealt card's question, or a typed one built from its spec */
+const Q=new Proxy(Q0,{get:(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:spec(k)});
 const qv=(q,id)=>!!Q[q][1](P[id]);
 /* ---------- rules engine: runs on the host only (or locally in solo) ---------- */
 const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const CFG0={turn:30,round:0,bo:3,size:24,lie:1,pow:1,pk:'all'};
-const CFGOK={turn:[10,15,20,30,45,60,0],round:[0,3,5,7,10],bo:[1,3,5],size:[16,20,24],lie:[1,0],pow:[1,0],pk:['all','now','leg','egy']};
+const CFG0={turn:30,round:0,bo:3,size:24,lie:1,pow:1,pk:'all',typ:1};
+const CFGOK={turn:[10,15,20,30,45,60,0],round:[0,3,5,7,10],bo:[1,3,5],size:[16,20,24],lie:[1,0],pow:[1,0],pk:['all','now','leg','egy'],typ:[1,0]};
 let G=null,recent=[];
 function newMatch(cfg,names){G={ph:'play',cfg,nm:names,sc:[0,0],gn:0,mid:Math.random().toString(36).slice(2,9),first:rnd(2),en:0,ev:null,emo:null};newGame()}
 function ev(t,by,o){G.ev={n:++G.en,t,by,...o}}
@@ -504,16 +629,31 @@ function newGame(){
   if(c.pk==='all'){need(Math.round(5*k),p=>p.pk==='egy');need(Math.round(2*k),p=>p.c==='AF'&&p.pk!=='egy');need(Math.round(2*k),p=>(p.c==='AS'||p.c==='NA')&&p.pk!=='egy');need(Math.round(3*k),p=>p.y<1966);need(Math.round(4*k),p=>p.y>=1965&&p.y<1981);need(Math.round(5*k),p=>p.pk==='now')}
   need(c.size-b.length,()=>true);recent=recent.filter(i=>!b.includes(i)).concat(b).slice(-Math.floor(pool.length*.6));
   b=shuf(b);const s=shuf(b);
-  Object.assign(G,{ph:'play',gn:G.gn+1,board:b,sec:[s[0],s[1]],log:[[],[]],x:[[],[]],hand:[[],[]],lie:[c.lie,c.lie],pw:[0,1].map(()=>({v:c.lie&&c.pow?1:0,y:c.pow,s:c.pow})),skip:[0,0],q:null,win:null,done:false,pen:null,gdl:c.round?Date.now()+c.round*60000:0});
+  Object.assign(G,{ph:'play',gn:G.gn+1,board:b,sec:[s[0],s[1]],log:[[],[]],x:[[],[]],hand:[[],[]],mn:[{},{}],lie:[c.lie,c.lie],pw:[0,1].map(()=>({v:c.lie&&c.pow?1:0,y:c.pow,s:c.pow})),skip:[0,0],q:null,win:null,done:false,pen:null,gdl:c.round?Date.now()+c.round*60000:0});
   G.turn=(G.first+G.gn)%2;refill(0);refill(1);startTurn();ev('kick',G.turn)}
-const cand=i=>G.board.filter(id=>!G.x[i].includes(id)&&G.log[i].every(e=>e.s==='void'||qv(e.q,id)===e.a));
+/* who can still be the rival's player, from what player i has been told */
+const viol=(i,id)=>G.log[i].filter(e=>e.s!=='void'&&qv(e.q,id)!==e.a);
+const cand=i=>G.board.filter(id=>id!==G.sec[i]&&!G.x[i].includes(id)&&!viol(i,id).length);
+/* nobody fits every answer: one unchecked answer must be a lie, so bring back whoever breaks exactly one */
+const possible=i=>{const C=cand(i);return C.length?C:G.board.filter(id=>{if(id===G.sec[i]||G.x[i].includes(id))return false;const v=viol(i,id);return v.length===1&&!v[0].s})};
+/* cards standing on player i's screen: the above plus the cards flipped by hand */
+const standing=i=>G.board.filter(id=>{const m=G.mn[i][id];return m===undefined||G.x[i].includes(id)||id===G.sec[i]?possible(i).includes(id):!m});
+/* is a question worth asking: yes for some of these cards and no for others */
+const splits=(q,L)=>{const y=L.filter(id=>qv(q,id)).length;return y>0&&y<L.length};
+/* a question is dealt only if, among the standing cards, it is yes for some and no for others */
 function refill(i){
-  const C=cand(i),used=new Set(G.log[i].filter(e=>e.s!=='void').map(e=>e.q));
-  const splits=(q,S)=>{const y=S.filter(id=>qv(q,id)).length;return y>0&&y<S.length};
-  const S=C.length>1?C:G.board;
-  let h=G.hand[i].filter(q=>!used.has(q)&&splits(q,S));
-  const more=shuf(Object.keys(Q).filter(q=>!used.has(q)&&!h.includes(q)&&splits(q,S)));
-  while(h.length<4&&more.length)h.push(more.pop());G.hand[i]=h}
+  const S=standing(i);if(S.length<2){G.hand[i]=[];return}
+  const used=new Set(G.log[i].filter(e=>e.s!=='void').map(e=>e.q));
+  const yes=q=>S.filter(id=>qv(q,id)).length,ok=q=>{const y=yes(q);return y>0&&y<S.length},share=q=>{const y=yes(q);return Math.min(y,S.length-y)/S.length};
+  /* two questions that split the cards the same way are one question */
+  const sig=q=>{const b=S.map(id=>+qv(q,id));return(b[0]?b.map(x=>1-x):b).join('')};
+  const h=[],seen=new Set(),add=q=>{const k=sig(q);if(h.length<4&&!seen.has(k)){seen.add(k);h.push(q)}};
+  G.hand[i].filter(q=>!used.has(q)&&ok(q)&&(share(q)>=.12||S.length<8)).forEach(add);
+  const pool=shuf(Object.keys(Q).filter(q=>!used.has(q)&&ok(q)));
+  if(!h.some(q=>share(q)>=.3)){const b=pool.find(q=>share(q)>=.3);if(b){if(h.length>3)seen.delete(sig(h.pop()));add(b)}}
+  pool.filter(q=>share(q)>=.12).forEach(add);pool.sort((a,b)=>share(b)-share(a)).forEach(add);
+  if(!h.length)shuf(Object.keys(Q).filter(ok)).forEach(add);
+  G.hand[i]=h}
 const setDl=()=>{G.dl=G.cfg.turn?Date.now()+G.cfg.turn*1000:0;G.t0=Date.now()};
 function startTurn(){G.st='ask';G.q=null;G.pu=false;refill(G.turn);setDl()}
 function endTurn(){let n=1-G.turn;if(G.skip[n]>0){G.skip[n]--;n=1-n}G.turn=n;startTurn()}
@@ -542,20 +682,21 @@ function act(i,m){
       const el=Date.now()-p.t0;let ms=+m.ms;if(!(ms>=0&&ms<=el+300))ms=el;p.pk[i]={o:m.o,ok:m.o===p.t,ms};if(p.pk[0]&&p.pk[1])endKick()}return}
   if(G.ph!=='play')return;
   if(m.t==='ans'){if(G.st==='ans'&&i===1-G.turn)answer(!!m.lie);return}
+  if(m.t==='man'){if(G.board.includes(m.id)&&m.id!==G.sec[i]&&!G.x[i].includes(m.id)){G.mn[i][m.id]=m.v?1:0;if(i===G.turn&&G.st==='ask')refill(i)}return}
   if(i!==G.turn||G.st!=='ask')return;
-  if(m.t==='ask'&&G.hand[i].includes(m.q)){G.q=m.q;G.st='ans';G.hand[i]=G.hand[i].filter(q=>q!==m.q);setDl();ev('ask',i,{q:m.q})}
-  else if(m.t==='guess'&&G.board.includes(m.id)&&!G.x[i].includes(m.id)){
+  if(m.t==='ask'&&(G.hand[i].includes(m.q)||(G.cfg.typ&&typeof m.q==='string'&&!(m.q in Q0)&&spec(m.q)&&splits(m.q,standing(i))))){G.q=m.q;G.st='ans';G.hand[i]=G.hand[i].filter(q=>q!==m.q);setDl();ev('ask',i,{q:m.q})}
+  else if(m.t==='guess'&&G.board.includes(m.id)&&m.id!==G.sec[i]&&!G.x[i].includes(m.id)){
     if(m.id===G.sec[o])gameWin(i,'guess');else{G.x[i].push(m.id);G.skip[i]++;ev('wrong',i,{id:m.id});endTurn()}}
   else if(m.t==='var'&&G.pw[i].v&&!G.pu){const e=G.log[i][m.n];if(!e||e.s)return;G.pw[i].v--;G.pu=true;
     if(qv(e.q,G.sec[o])===e.a){e.s='ok';ev('varok',i,{q:e.q})}
-    else{e.a=!e.a;e.s='lie';const T=P[G.sec[o]],bq=[{GK:'gk',DF:'df',MF:'mf',FW:'fw'}[T.pos],{EU:'eu',SA:'sa',AF:'af'}[T.c]].find(q=>q&&!G.log[i].some(l=>l.q===q&&l.s!=='void'));
+    else{e.a=!e.a;e.s='lie';G.mn[i]={};const T=P[G.sec[o]],bq=[{GK:'gk',DF:'df',MF:'mf',FW:'fw'}[T.pos],{EU:'eu',SA:'sa',AF:'af'}[T.c]].find(q=>q&&!G.log[i].some(l=>l.q===q&&l.s!=='void'));
       if(bq)G.log[i].push({q:bq,a:true,s:'bonus'});ev('varlie',i,{q:e.q,b:bq||null})}refill(i)}
   else if(m.t==='yel'&&G.pw[i].y&&!G.pu){G.pw[i].y--;G.pu=true;G.skip[o]++;ev('yel',i)}
   else if(m.t==='sub'&&G.pw[i].s&&!G.pu){
     const L=G.log[o],act2=L.filter(e=>e.s!=='void').slice(-2),old=act2.map(e=>e.s);act2.forEach(e=>e.s='void');
     const C=cand(o).filter(id=>!G.sec.includes(id));
-    if(!C.length){act2.forEach((e,k)=>e.s=old[k]);return}
-    G.sec[i]=pick(C);G.pw[i].s--;G.pu=true;ev('sub',i)}}
+    if(!C.length){act2.forEach((e,k)=>e.s=old[k]);ev('nosub',i);return}
+    G.sec[i]=pick(C);G.pw[i].s--;G.pu=true;refill(i);ev('sub',i)}}
 /* clock: returns true if something changed */
 function tick(){
   if(!G)return false;const n=Date.now(),v=G.en,ph=G.ph;
@@ -573,7 +714,7 @@ function view(i){
   if(g.ph==='lobby')return b;
   Object.assign(b,{gn:g.gn,win:g.win,done:g.done,why:g.why,tie:g.tie});
   if(g.ph==='pen'){const p=g.pen,el=n-p.t0;b.pen={kind:p.kind,g:p.g,k:p.k,st:p.st,o:p.o,el,h:p.st==='res'?p.h:p.h.slice(0,Math.max(0,Math.floor(el/HT)+1)),mine:p.pk[i]?p.pk[i].o:null,w:p.w,t:p.st==='res'?p.t:null};return b}
-  Object.assign(b,{board:g.board,sec:g.sec[i],turn:g.turn,st:g.st,q:g.q,hand:g.hand[i],log:g.log[i],olog:g.log[o],x:g.x[i],left:cand(i).length,oleft:cand(o).length,lie:g.lie[i],pw:g.pw[i],pu:g.pu,skip:g.skip,ms:g.dl?g.dl-n:null,gms:g.gdl?g.gdl-n:null});
+  Object.assign(b,{board:g.board,sec:g.sec[i],turn:g.turn,st:g.st,q:g.q,hand:g.hand[i],log:g.log[i],olog:g.log[o],x:g.x[i],up:standing(i),odd:!cand(i).length,oleft:standing(o).length,lie:g.lie[i],pw:g.pw[i],pu:g.pu,skip:g.skip,ms:g.dl?g.dl-n:null,gms:g.gdl?g.gdl-n:null});
   if(g.ph==='over')b.rv=g.sec;return b}
 /* computer opponent (player 1 in solo) */
 let botAt=0,botKey='';
@@ -585,9 +726,9 @@ function bot(){
   const key=[G.gn,G.st,G.turn,G.log[0].length,G.log[1].length,G.x[1].length,G.t0].join();if(key!==botKey){botKey=key;botAt=n+Math.min(1400+rnd(1600),G.cfg.turn?G.cfg.turn*500:9999);return false}
   if(n<botAt)return false;botAt=n+1300;
   if(G.st==='ans'){act(1,{t:'ans',lie:G.lie[1]>0&&Math.random()<.16});return true}
-  const C=cand(1),chk=G.log[1].map((e,k)=>e.s?-1:k).filter(k=>k>=0),pw=G.pw[1];
-  if(!G.pu&&pw.v&&chk.length&&(!C.length||(C.length===1&&Math.random()<.4))){act(1,{t:'var',n:pick(chk)});return true}
-  if(!G.pu&&pw.s&&cand(0).length<=3&&Math.random()<.5){act(1,{t:'sub'});if(G.pu)return true}
+  const C=standing(1),sure=!cand(1).length,chk=G.log[1].map((e,k)=>e.s?-1:k).filter(k=>k>=0),pw=G.pw[1];
+  if(!G.pu&&pw.v&&chk.length&&(sure||(C.length===1&&Math.random()<.4))){act(1,{t:'var',n:pick(chk)});return true}
+  if(!G.pu&&pw.s&&standing(0).length<=3&&Math.random()<.5){act(1,{t:'sub'});if(G.pu)return true}
   if(!G.pu&&pw.y&&C.length<=6&&Math.random()<.35){act(1,{t:'yel'});return true}
   if(C.length<=1||(C.length===2&&Math.random()<.5)||!G.hand[1].length){act(1,{t:'guess',id:C.length?pick(C):pick(G.board.filter(id=>!G.x[1].includes(id)&&id!==G.sec[1]))});return true}
   const bal=q=>Math.abs(C.filter(id=>qv(q,id)).length-C.length/2);act(1,{t:'ask',q:G.hand[1].slice().sort((a,b)=>bal(a)-bal(b))[0]});return true}
@@ -623,7 +764,7 @@ $('sheet').onclick=e=>{if(e.target===$('sheet')||e.target.closest('[data-close]'
 function toast(t,c=''){const e=$('toast');e.className='';e.textContent=t;void e.offsetWidth;e.className='on '+c}
 const EMO=['😂 يا راجل؟','🤥 كداب!','😎 سهلة','😱 لااا','🔥 جامد','📺 VAR يا حكم','🥱 يلا بقى','👏 برافو'];
 /* ---------- match view ---------- */
-let V=null,vAt=0,mode='',seenEv=0,seenEmo=0,gkey='',man={},emoOpen=false,lastTick=0;
+let V=null,vAt=0,mode='',seenEv=0,seenEmo=0,gkey='',emoOpen=false,lastTick=0;
 function send(m){if(mode==='guest'){NET.acts.push({n:++NET.n,m});NET.pub()}else if(G){act(0,m);push()}}
 function onView(v){const first=!V||V.mid!==v.mid;V=v;vAt=performance.now();
   if(v.ph==='lobby'){lobby();return}
@@ -640,6 +781,7 @@ function react(e){const me=V.me,mine=e.by===me,on=V.nm[1-me];
   else if(e.t==='varok'){SND.whistle();toast(mine?'الـ VAR: الإجابة كانت صح':on+' راجع إجابتك وطلعت صح')}
   else if(e.t==='yel'){SND.whistle();toast(mine?'كارت أصفر! '+on+' هيفوّت دور':'خدت كارت أصفر! دورك الجاي راح','yel')}
   else if(e.t==='sub'){SND.whistle();toast(mine?'لاعبك اتغيّر، وآخر إجابتين اتلغوا':on+' عمل تبديل! آخر إجابتين عندك اتلغوا','yel')}
+  else if(e.t==='nosub'){if(mine)toast('مفيش لاعب ينفع تبدّل بيه دلوقتي')}
   else if(e.t==='late'){toast(mine?'الوقت خلص، الدور راح':'وقت '+on+' خلص')}
   else if(e.t==='pen'){SND.whistle();toast('ضربات جزاء!','red')}
   else if(e.t==='goal'){SND.cheer();toast(mine?'جووول ليك!':'جول لـ '+on,mine?'yel':'red')}
@@ -647,24 +789,29 @@ function react(e){const me=V.me,mine=e.by===me,on=V.nm[1-me];
   else if(e.t==='win'){mine?SND.cheer():SND.boo()}}
 const left=()=>V.ms==null?null:Math.max(0,V.ms-(performance.now()-vAt));
 const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-function flipped(id){const auto=V.x.includes(id)||V.log.some(e=>e.s!=='void'&&qv(e.q,id)!==e.a);return id in man?man[id]:auto}
+const flipped=id=>!V.up.includes(id);
 function render(){
   const v=V,me=v.me,op=1-me,on=v.nm[op],g=$('game');
   $('sb').innerHTML=`<span>${v.nm[me]}</span><div class="d">${v.sc[me]} - ${v.sc[op]}</div><span>${on}</span>`;
   if(v.ph==='pen'){renderPen();return}if(v.ph==='over'){renderOver();return}
-  const key='b'+v.mid+v.gn;if(gkey!==key){gkey=key;man={};closeSheet();g.innerHTML=`<div class="msg"><span id="ms" aria-live="polite"></span><small id="mc"></small></div><div class="board" id="bd">${v.board.map(id=>card(id,'','button',`data-p="${id}"`)).join('')}</div><div class="hand" id="hd"></div>`}
+  const key='b'+v.mid+v.gn;if(gkey!==key){gkey=key;closeSheet();g.innerHTML=`<div class="msg"><span id="ms" aria-live="polite"></span><small id="mc"></small></div><div class="board" id="bd">${v.board.map(id=>card(id,'','button',`data-p="${id}"`)).join('')}</div><div class="hand"><form id="tw" autocomplete="off"><div><input id="tq" maxlength="80" enterkeyhint="send" placeholder="اكتب سؤالك... مثلاً: لعب في إسبانيا؟" aria-label="اكتب سؤالك"><button class="y" id="ts">اسأل</button></div><p id="tp" aria-live="polite"></p></form><div id="hd"></div></div>`;$('tq').oninput=typed;$('tw').onsubmit=askTyped}
   let up=0;for(const b of $('bd').children){const id=b.dataset.p,f=flipped(id);if(!f)up++;b.classList.toggle('off',f);b.classList.toggle('mine',id===v.sec);b.setAttribute('aria-label',P[id].n+(f?' (مقلوب)':''))}
   const my=v.turn===me,L=v.log[v.log.length-1];
   const lastA=L&&L.s!=='bonus'?`${Q[L.q][0]} ${L.s==='void'?'اتلغت':L.a?'آه':'لأ'}`:'';
   $('ms').textContent=v.st==='ask'?(my?(lastA?'آخر إجابة: '+lastA:'دورك، اسأل'):`${on} بيختار سؤال`):(my?`مستني رد ${on}`:`${on} بيسألك`);
+  if(v.odd&&my&&v.st==='ask')$('ms').textContent='إجاباته مش راكبة على بعض: في واحدة كدب. رجعنا اللي لسه ممكن';
   $('mc').innerHTML=`واقف ${up} · عنده ${v.oleft}<span id="gc"></span>`;
   const me1=`<div class="me">${card(v.sec)}<div>لاعبك السري: ${P[v.sec].n}${v.lie?'<br>معاك كدبة':''}</div><div class="pw" style="flex:none"><button data-log>الإجابات</button><button data-emo aria-expanded="${emoOpen}">رد</button></div></div>`;
   const em=emoOpen?`<div class="stick">${EMO.map((e,i)=>`<button data-e="${i}">${e}</button>`).join('')}</div>`:'';let a='';
   if(v.st==='ans'){const t=qv(v.q,v.sec),qt=Q[v.q][0];
     a=my?`<div class="ask">${qt}</div>`:`<div class="ask">${qt}</div><div class="qs"><button class="y" data-a="0">${t?'آه':'لأ'} (الحقيقة)</button>${v.lie?`<button class="lieb" data-a="1">${t?'لأ':'آه'} (اكدب)</button>`:''}</div>`}
-  else if(my)a=`<div class="qs f">${v.hand.map(q=>`<button data-q="${q}">${Q[q][0]}</button>`).join('')}</div><div class="me"><div>أو اضغط على لاعب عشان تخمّنه</div><div class="pw" style="flex:none">${v.cfg.lie&&v.cfg.pow?`<button data-w="var" ${v.pw.v&&!v.pu&&v.log.some(e=>!e.s)?'':'disabled'}>VAR</button>`:''}${v.cfg.pow?`<button class="y" data-w="yel" ${v.pw.y&&!v.pu?'':'disabled'}>كارت أصفر</button><button data-w="sub" ${v.pw.s&&!v.pu?'':'disabled'}>تبديل</button>`:''}</div></div>`;
+  else if(my)a=`${v.hand.length?`<div class="qs f">${v.hand.map(q=>`<button data-q="${q}">${Q[q][0]}</button>`).join('')}</div>`:v.up.length===1?`<button class="r d" style="font-size:24px" data-g="${v.up[0]}">فاضل واحد: خمّن ${P[v.up[0]].n}</button>`:'<div class="ask">مفيش أسئلة تفرّق بينهم، خمّن</div>'}<div class="me"><div>${v.hand.length?'أو اضغط على لاعب عشان تخمّنه':'شاكك في إجابة؟ استخدم الـ VAR'}</div><div class="pw" style="flex:none">${v.cfg.lie&&v.cfg.pow?`<button data-w="var" ${v.pw.v&&!v.pu&&v.log.some(e=>!e.s)?'':'disabled'}>VAR</button>`:''}${v.cfg.pow?`<button class="y" data-w="yel" ${v.pw.y&&!v.pu?'':'disabled'}>كارت أصفر</button><button data-w="sub" ${v.pw.s&&!v.pu?'':'disabled'}>تبديل</button>`:''}</div></div>`;
   else a=`<div class="ask" style="opacity:.75">استنى دورك</div>`;
-  $('hd').innerHTML=me1+em+a;if(sheetFn&&sheetFn.live){$('sh').innerHTML=sheetFn()+'<button class="k" data-close>اقفل</button>'}}
+  $('hd').innerHTML=me1+em+a;const tw=!(v.cfg.typ&&my&&v.st==='ask'&&v.up.length>1);if($('tw').hidden!==tw){$('tw').hidden=tw;if(tw)$('tq').blur()}if(!tw)typed();if(sheetFn&&sheetFn.live){$('sh').innerHTML=sheetFn()+'<button class="k" data-close>اقفل</button>'}}
+/* typed question: show what the game understood before it is sent */
+function readTyped(){const u=understand($('tq').value);return u.q&&!splits(u.q,V.up)?{q:null,e:`${Q[u.q][0]} كل الواقفين عندك إجابتهم واحدة، اسأل حاجة تفرّق`}:u}
+function typed(){const x=$('tq').value.trim(),u=x?readTyped():{},p=$('tp');p.textContent=u.q?'هسأل: '+Q[u.q][0]:x.length>3&&u.e||'';p.className=u.q?'ok':'';$('ts').disabled=!u.q}
+function askTyped(e){e.preventDefault();if(!V||V.turn!==V.me||V.st!=='ask')return;const u=readTyped();if(!u.q){$('tp').textContent=u.e||'اكتب سؤال الأول';return}$('tq').value='';$('tq').blur();send({t:'ask',q:u.q})}
 function renderPen(){const v=V,p=v.pen,me=v.me,op=1-me;closeSheet();gkey='pen';
   const dots=n=>[0,1,2].map(i=>`<i class="${i<n?'g':''}"></i>`).join('');
   const head=p.st==='res'?(p.w===me?'جووول!':p.w===op?'جول ليه':'ضاعت من الاتنين'):p.el<0?'استعد...':'مين ده؟';
@@ -672,11 +819,11 @@ function renderPen(){const v=V,p=v.pen,me=v.me,op=1-me;closeSheet();gkey='pen';
 function renderOver(){const v=V,me=v.me,op=1-me,w=v.win===me,key='o'+v.mid+v.gn+v.sc;if(gkey===key)return;gkey=key;closeSheet();
   $('game').innerHTML=`<div class="res"><h2>${v.done?(w?'كسبت الماتش!':'خسرت الماتش'):(w?'كسبت الجيم!':'خسرت الجيم')}</h2><p>${v.why==='pen'?'بضربات الجزاء':w?`عرفت لاعب ${v.nm[op]}`:`${v.nm[op]} عرف لاعبك`}</p><div class="two"><div>لاعبك${card(v.rv[me])}</div><div>لاعب ${v.nm[op]}${card(v.rv[op])}</div></div><button class="y d" style="font-size:26px;min-height:58px" data-next>${v.done?(mode==='solo'?'ماتش جديد':'ارجع للأوضة'):v.tie?'على ضربات الجزاء':'الجيم اللي بعده'}</button></div>`}
 const logSheet=()=>`<h2>الإجابات اللي خدتها</h2>${V.log.length?`<ul class="lg">${V.log.map((e,i)=>`<li class="${e.s==='void'?'v':e.s==='lie'?'l':''}"><span>${Q[e.q][0]} ${e.a?'آه':'لأ'}${e.s==='lie'?' (كان كداب)':e.s==='ok'?' (اتأكدت)':e.s==='bonus'?' (هدية الـ VAR)':''}</span>${!e.s&&V.turn===V.me&&V.st==='ask'&&V.pw.v&&!V.pu?`<button class="r" data-v="${i}">راجعها</button>`:''}</li>`).join('')}</ul>`:'<p>لسه ما سألتش.</p>'}<h2>اللي ${V.nm[1-V.me]} عرفه عنك</h2>${V.olog.length?`<ul class="lg">${V.olog.map(e=>`<li class="${e.s==='void'?'v':''}"><span>${Q[e.q][0]} ${e.a?'آه':'لأ'}</span></li>`).join('')}</ul>`:'<p>ولا حاجة لسه.</p>'}`;logSheet.live=true;
-function cardSheet(id){const f=()=>`<div class="prof">${card(id)}<div><h2>${P[id].n}</h2>${facts(P[id])}</div></div>${V.turn===V.me&&V.st==='ask'&&!V.x.includes(id)?`<button class="r d" style="font-size:24px" data-g="${id}">هو ده! خمّن ${P[id].n}</button><p class="note">لو غلط، ${V.nm[1-V.me]} ياخد دورين.</p>`:''}<button data-m="${id}">${flipped(id)?'رجّع الكارت':'اقلب الكارت'}</button>`;f.live=true;sheet(f)}
+function cardSheet(id){const f=()=>`<div class="prof">${card(id)}<div><h2>${P[id].n}</h2>${facts(P[id])}</div></div>${V.turn===V.me&&V.st==='ask'&&!V.x.includes(id)&&id!==V.sec?`<button class="r d" style="font-size:24px" data-g="${id}">هو ده! خمّن ${P[id].n}</button><p class="note">لو غلط، ${V.nm[1-V.me]} ياخد دورين.</p>`:''}${V.x.includes(id)?'<p class="note">خمّنته قبل كده وطلع غلط.</p>':id===V.sec?'<p class="note">ده لاعبك إنت، فمش ممكن يبقى لاعبه.</p>':`<button data-m="${id}">${flipped(id)?'رجّع الكارت':'اقلب الكارت'}</button>`}`;f.live=true;sheet(f)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!V&&!b.dataset.home)return;const d=b.dataset;
   if('home'in d)return show('home');if(!V)return;
   if(d.p&&!$('play').hidden)cardSheet(d.p);else if(d.q)send({t:'ask',q:d.q});else if(d.a)send({t:'ans',lie:d.a==='1'});
-  else if(d.g){closeSheet();send({t:'guess',id:d.g})}else if(d.m){man[d.m]=!flipped(d.m);closeSheet();render()}
+  else if(d.g){closeSheet();send({t:'guess',id:d.g})}else if(d.m){closeSheet();send({t:'man',id:d.m,v:flipped(d.m)?0:1})}
   else if(d.w==='var'||'log'in d)sheet(logSheet);else if(d.w)send({t:d.w});else if(d.v){closeSheet();send({t:'var',n:+d.v})}
   else if('emo'in d){emoOpen=!emoOpen;render()}else if(d.e){emoOpen=false;send({t:'emo',k:+d.e});render()}
   else if(d.k&&V.pen){send({t:'kick',k:V.pen.k,o:d.k,ms:V.pen.el+performance.now()-vAt});b.disabled=true}
@@ -734,7 +881,7 @@ function netFail(e){NET.stop();mode='';G=null;fail(csp?'الأونلاين مش 
 function fail(t){$('err').textContent=t;$('err').hidden=!t}function busy(b){$('bNew').disabled=$('bJoin').disabled=!!b;$('bNew').textContent=b?'بيوصل...':'اعمل أوضة أونلاين'}
 function quit(){const by=mode==='guest'?['g',{id:NET.id,bye:1}]:mode==='host'&&NET.opp?['h',{to:NET.opp.id,bye:1}]:null,g=NET.cs,tp=`gwkora1/${NET.code}/`,bye=()=>{if(by)for(const c of g)if(c.connected)c.publish(tp+by[0],JSON.stringify(by[1]),{qos:0})};ses.set('gw-host',null);ses.set('gw-guest',null);NET.cs=[];NET.stop();[0,250,600,1000].forEach(t=>setTimeout(bye,t));setTimeout(()=>g.forEach(c=>c.end()),1300);mode='';G=null;V=null;gkey='';busy(0);back();show('home')}
 /* ---------- lobby ---------- */
-const SET=[['turn','وقت الدور',v=>v?v+' ثانية':'من غير وقت'],['round','وقت الجيم',v=>v?v+' دقايق':'مفتوح'],['bo','الماتش',v=>v===1?'جيم واحد':'أحسن من '+v],['size','عدد الكروت',v=>v],['pk','اللاعيبة',v=>({all:'ميكس',now:'نجوم حاليين',leg:'أساطير العالم',egy:'مصر والعرب'})[v]],['lie','الكدب',v=>v?'كدبة لكل واحد':'ممنوع'],['pow','كروت القوة',v=>v?'شغالة':'مقفولة']];
+const SET=[['turn','وقت الدور',v=>v?v+' ثانية':'من غير وقت'],['round','وقت الجيم',v=>v?v+' دقايق':'مفتوح'],['bo','الماتش',v=>v===1?'جيم واحد':'أحسن من '+v],['size','عدد الكروت',v=>v],['pk','اللاعيبة',v=>({all:'ميكس',now:'نجوم حاليين',leg:'أساطير العالم',egy:'مصر والعرب'})[v]],['lie','الكدب',v=>v?'كدبة لكل واحد':'ممنوع'],['pow','كروت القوة',v=>v?'شغالة':'مقفولة'],['typ','كتابة السؤال',v=>v?'مسموحة':'كروت بس']];
 const setHtml=(c,dis)=>SET.map(([k,l,f])=>`<label>${l}<select id="s-${k}" data-s="${k}" ${dis?'disabled':''}>${CFGOK[k].map(v=>`<option value="${v}" ${c[k]===v?'selected':''}>${f(v)}</option>`).join('')}</select></label>`).join('');
 let lkey='';function lobby(){const h=mode==='host',c=h?G.cfg:goodCfg(V.cfg),nm=h?G.nm:V.nm,here=h?NET.here():true;if($('lobby').hidden){show('lobby');lkey=''}
   const k=JSON.stringify([c,nm,here,NET.code]);if(k===lkey)return;lkey=k;gkey='';
@@ -758,7 +905,7 @@ const nrm=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
 function dfind(){const q=nrm($('dq').value);if(!q){$('dl').innerHTML='<p style="grid-column:1/-1">اكتب أول كام حرف، وعندك '+IDS.length+' لاعب.</p>';return}$('dl').innerHTML=IDS.filter(i=>!S.d.g.includes(i)&&nrm(P[i].n).includes(q)).sort((a,b)=>P[a].n.localeCompare(P[b].n,'ar')).slice(0,30).map(i=>`<button data-d="${i}">${P[i].n}</button>`).join('')}
 $('dq').oninput=dfind;$('dl').onclick=e=>{const i=e.target.dataset.d;if(!i)return;S.d.g.push(i);save();$('dq').value='';i===dailyId(DAYS())?SND.cheer():SND.flip();daily()};
 /* ---------- home ---------- */
-const HOW=()=>`<h2>إزاي تلعب</h2><ul class="lg">${['لكل واحد لاعب سري. اعرف لاعب صاحبك قبل ما يعرف لاعبك.','في دورك العب كارت سؤال من الأربعة، والكروت اللي ما تنفعش بتتقلب لوحدها.','تقدر تكدب مرة واحدة في كل جيم لما يسألوك.','VAR: راجع أي إجابة خدتها. لو كدبة، الكروت ترجع وتاخد معلومة زيادة.','كارت أصفر: صاحبك يفوّت دوره.','تبديل: لاعبك يتغيّر، وآخر إجابتين عند صاحبك يتلغوا.','اضغط على لاعب عشان تخمّنه. لو غلطت صاحبك ياخد دورين.','لو الماتش اتعادل أو وقت الجيم خلص: ضربات جزاء.'].map(x=>`<li><span>${x}</span></li>`).join('')}</ul>`;
+const HOW=()=>`<h2>إزاي تلعب</h2><ul class="lg">${['لكل واحد لاعب سري. اعرف لاعب صاحبك قبل ما يعرف لاعبك.','في دورك العب كارت سؤال من الأربعة، والكروت اللي ما تنفعش بتتقلب لوحدها. الأسئلة بتيجي على اللاعيبة الواقفين عندك بس.','أو اكتب سؤالك بإيدك، عربي أو إنجليزي أو فرانكو: "لعب في إسبانيا؟"، "مصري أو مغربي؟"، "مواليد قبل 1990؟". هتشوف اللعبة فهمت إيه قبل ما تبعت، وآخرك حاجتين في السؤال.','تقدر تكدب مرة واحدة في كل جيم لما يسألوك.','VAR: راجع أي إجابة خدتها. لو كدبة، الكروت ترجع وتاخد معلومة زيادة.','كارت أصفر: صاحبك يفوّت دوره.','تبديل: لاعبك يتغيّر، وآخر إجابتين عند صاحبك يتلغوا.','اضغط على لاعب عشان تخمّنه. لو غلطت صاحبك ياخد دورين.','لو الماتش اتعادل أو وقت الجيم خلص: ضربات جزاء.'].map(x=>`<li><span>${x}</span></li>`).join('')}</ul>`;
 function back(){const h=ses.get('gw-host'),g=ses.get('gw-guest'),b=$('bBack');b.hidden=!(h&&h.G||g);b.onclick=()=>h&&h.G?host(h):join(g.code,g.id)}
 $('fan').innerHTML=card('salah')+'<div class="c q">؟</div>'+card('messi');$('crowd').innerHTML=Array.from({length:150},(_,i)=>`<circle cx="${(i*53)%800}" cy="${196+(i*37)%60}" r="4" fill="${['#e3312d','#f8f7ee','#ffd21f','#14606a'][i%4]}"/>`).join('');
 $('name').value=S.name;$('name').oninput=()=>{S.name=clean($('name').value);save()};
